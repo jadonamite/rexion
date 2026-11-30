@@ -1,0 +1,18 @@
+{
+  "status": 500,
+  "body": {
+    "error": "miner error 502: Error: no GHCN temperature station with matching inventory period within 50 km",
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "miner_id": "79448"
+  },
+  "receipt": null,
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "params": {
+      "location": "Kano, Nigeria",
+      "date": "2026-11-28"
+    }
+  },
+  "minerId": "79448",
+  "rail": "escrow"
+}

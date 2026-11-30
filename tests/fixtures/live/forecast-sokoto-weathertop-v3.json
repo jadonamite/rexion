@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "body": {
+    "miner_id": "82920263",
+    "miner_name": "WeatherTop V3 Forecast",
+    "endpoint": "/weather-forecast",
+    "result": {
+      "location": "Sokoto, Sokoto State, Nigeria",
+      "when": "2026-11-18T14:00:00",
+      "temp_max_c": 34.6,
+      "temp_min_c": 20.6,
+      "precipitation_probability_pct": 0,
+      "condition": "cloudy"
+    },
+    "result_shape": "intent",
+    "format_version": 4,
+    "field_status": {
+      "location": "ok",
+      "when": "ok",
+      "temp_max_c": "ok",
+      "temp_min_c": "ok",
+      "precipitation_probability_pct": "ok",
+      "condition": "ok"
+    },
+    "input": {
+      "location": "Sokoto, Nigeria",
+      "window_hours": 30
+    },
+    "input_schema_version": 4,
+    "cost_usd": 0.01,
+    "duration_ms": 446,
+    "timestamp": "2026-11-18T13:03:08.945572663Z",
+    "reasoning": "Intent: miner weathertop-v3 given by the caller\nMiner: input schema v4 mapped in code to GET /weather-forecast",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "intent_version": 1,
+    "signal_hash": "0xd16d94ff8444fe7a702ba1d535f68f5f50c5103da5e0884f08dfd8d1c9cbd6ce"
+  },
+  "receipt": {
+    "receipt_hash": "0x226a151ad36917dcac87ff693ea3f5f84df903dbeee0941a7a1b24028230497c",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "311",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795006991
+  },
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "params": {
+      "location": "Sokoto, Nigeria",
+      "window_hours": 30
+    }
+  },
+  "minerId": "82920263",
+  "rail": "escrow",
+  "family": "open-meteo",
+  "at": "2026-11-18T13:03:11.544Z"
+}

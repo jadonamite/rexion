@@ -1,0 +1,9 @@
+[
+  {"kind":"no_answer","expected":"check_no_forecast"},
+  {"kind":"wrong_place","expected":"check_no_forecast"},
+  {"kind":"wrong_date","expected":"check_no_forecast"},
+  {"kind":"raw_shape","expected":"check_no_forecast"},
+  {"kind":"error","expected":"check_no_forecast"},
+  {"kind":"disagreement","expected":"check_disagree"},
+  {"kind":"cap","expected":"check_cap"}
+]

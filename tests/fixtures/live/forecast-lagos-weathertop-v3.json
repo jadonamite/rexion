@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "body": {
+    "miner_id": "82920263",
+    "miner_name": "WeatherTop V3 Forecast",
+    "endpoint": "/weather-forecast",
+    "result": {
+      "location": "Lagos, Nigeria",
+      "when": "2026-11-18T14:00:00",
+      "temp_max_c": 31.3,
+      "temp_min_c": 27.3,
+      "precipitation_probability_pct": 97,
+      "condition": "drizzle"
+    },
+    "result_shape": "intent",
+    "format_version": 4,
+    "field_status": {
+      "location": "ok",
+      "when": "ok",
+      "temp_max_c": "ok",
+      "temp_min_c": "ok",
+      "precipitation_probability_pct": "ok",
+      "condition": "ok"
+    },
+    "input": {
+      "location": "Lagos, Nigeria",
+      "window_hours": 30
+    },
+    "input_schema_version": 4,
+    "cost_usd": 0.01,
+    "duration_ms": 430,
+    "timestamp": "2026-11-18T13:02:49.724253437Z",
+    "reasoning": "Intent: miner weathertop-v3 given by the caller\nMiner: input schema v4 mapped in code to GET /weather-forecast",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "intent_version": 1,
+    "signal_hash": "0xd91f94f526973721f4c7bd0c70383ef24ac98f3086676d577ad1d6109846cb69"
+  },
+  "receipt": {
+    "receipt_hash": "0x496b47e29fa1501c5d931912c6fa5bff49f0dc8f7b5863ad2942eaff073265a1",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "311",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795006972
+  },
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "params": {
+      "location": "Lagos, Nigeria",
+      "window_hours": 30
+    }
+  },
+  "minerId": "82920263",
+  "rail": "escrow",
+  "family": "open-meteo",
+  "at": "2026-11-18T13:02:52.655Z"
+}

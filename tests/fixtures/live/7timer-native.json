@@ -1,0 +1,105 @@
+{
+  "status": 200,
+  "body": {
+    "cost_usd": 0.01,
+    "duration_ms": 1156,
+    "miner_id": "35006",
+    "miner_name": "7Timer Civil Forecast",
+    "result": {
+      "dataseries": [
+        {
+          "date": 20261118,
+          "temp2m": {
+            "max": 34,
+            "min": 24
+          },
+          "weather": "clear",
+          "wind10m_max": 3
+        },
+        {
+          "date": 20261119,
+          "temp2m": {
+            "max": 34,
+            "min": 18
+          },
+          "weather": "pcloudy",
+          "wind10m_max": 3
+        },
+        {
+          "date": 20261120,
+          "temp2m": {
+            "max": 34,
+            "min": 18
+          },
+          "weather": "pcloudy",
+          "wind10m_max": 3
+        },
+        {
+          "date": 20261121,
+          "temp2m": {
+            "max": 34,
+            "min": 18
+          },
+          "weather": "clear",
+          "wind10m_max": 3
+        },
+        {
+          "date": 20261122,
+          "temp2m": {
+            "max": 34,
+            "min": 18
+          },
+          "weather": "clear",
+          "wind10m_max": 3
+        },
+        {
+          "date": 20261123,
+          "temp2m": {
+            "max": 34,
+            "min": 18
+          },
+          "weather": "clear",
+          "wind10m_max": 3
+        },
+        {
+          "date": 20261124,
+          "temp2m": {
+            "max": 34,
+            "min": 18
+          },
+          "weather": "clear",
+          "wind10m_max": 3
+        }
+      ],
+      "init": "2026111806",
+      "product": "civillight"
+    },
+    "result_shape": "raw",
+    "signal_hash": "0x10e1d8bca4fbfdd6dde3fd2d58868edc31ac682f97570b4a48c7ee5c7ab49734",
+    "timestamp": "2026-11-18T13:12:09.177208437Z"
+  },
+  "receipt": {
+    "receipt_hash": "0xb03da9176a12cd69a886995a5618fc675936bb2a34c84b4fba6d0ba8ec8f99bf",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "4317",
+    "intent": "WEATHER_FORECAST",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795007529
+  },
+  "requestBody": {
+    "method": "GET",
+    "endpoint": "/query",
+    "payload": {
+      "lat": "12.0",
+      "lon": "8.5",
+      "output": "json",
+      "product": "civillight"
+    }
+  },
+  "minerId": "35006",
+  "rail": "escrow"
+}

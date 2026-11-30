@@ -1,0 +1,59 @@
+{
+  "status": 200,
+  "body": {
+    "miner_id": "64174",
+    "miner_name": "OathCast Forecast Verification",
+    "endpoint": "/verify",
+    "result": {
+      "location": "Kano, Nigeria",
+      "date": "2026-11-17",
+      "temp_max_c": 34,
+      "temp_min_c": 19.8,
+      "precipitation_mm": 0,
+      "condition": "clear sky"
+    },
+    "result_shape": "intent",
+    "format_version": 3,
+    "field_status": {
+      "location": "ok",
+      "date": "ok",
+      "temp_max_c": "ok",
+      "temp_min_c": "ok",
+      "precipitation_mm": "ok",
+      "condition": "ok"
+    },
+    "input": {
+      "location": "Kano, Nigeria",
+      "date": "2026-11-17"
+    },
+    "input_schema_version": 3,
+    "cost_usd": 0.01,
+    "duration_ms": 1885,
+    "timestamp": "2026-11-18T13:02:37.41201232Z",
+    "reasoning": "Intent: miner oathcast-forecast-verify given by the caller\nMiner: The user wants to verify a past weather forecast for a specific location and date. The OathCast Forecast Verification miner has an endpoint '/verify' that serves the WEATHER_FORECAST_VERIFY_GENERAL intent. This endpoint accepts 'location' and 'date' as parameters, which are directly provided in the user's request. The 'question' parameter is also populated with a natural language version of the request to ensure all information is passed to the miner.",
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "intent_version": 1,
+    "signal_hash": "0x8df82417e2fd5759f28dc589882b5907d68aae42068417f08057a36325236c54"
+  },
+  "receipt": {
+    "receipt_hash": "0xac4a15a1f414c38989529c25e81d78ac6c0c6f74e0112f8dce763c1c0288eea7",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "5130",
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795006958
+  },
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "params": {
+      "location": "Kano, Nigeria",
+      "date": "2026-11-17"
+    }
+  },
+  "minerId": "64174",
+  "rail": "escrow"
+}

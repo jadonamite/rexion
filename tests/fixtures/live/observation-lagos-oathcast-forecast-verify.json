@@ -1,0 +1,59 @@
+{
+  "status": 200,
+  "body": {
+    "miner_id": "64174",
+    "miner_name": "OathCast Forecast Verification",
+    "endpoint": "/verify",
+    "result": {
+      "location": "Lagos, Nigeria",
+      "date": "2026-11-17",
+      "temp_max_c": 31.5,
+      "temp_min_c": 27.7,
+      "precipitation_mm": 3.4,
+      "condition": "slight rain"
+    },
+    "result_shape": "intent",
+    "format_version": 3,
+    "field_status": {
+      "location": "ok",
+      "date": "ok",
+      "temp_max_c": "ok",
+      "temp_min_c": "ok",
+      "precipitation_mm": "ok",
+      "condition": "ok"
+    },
+    "input": {
+      "location": "Lagos, Nigeria",
+      "date": "2026-11-17"
+    },
+    "input_schema_version": 3,
+    "cost_usd": 0.01,
+    "duration_ms": 989,
+    "timestamp": "2026-11-18T13:03:04.362982676Z",
+    "reasoning": "Intent: miner oathcast-forecast-verify given by the caller\nMiner: The user is asking to verify a past weather forecast for a specific location and date. The OathCast Forecast Verification miner has an endpoint '/verify' that serves the WEATHER_FORECAST_VERIFY_GENERAL intent. This endpoint accepts 'location' and 'date' as parameters, which are directly provided in the user's request. The 'question' parameter is also populated with the user's query to ensure the miner has the full context.",
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "intent_version": 1,
+    "signal_hash": "0xaa811dda5001a3b4ab691a6b724d4fab4b9f5dbd67a0451937152419497798f0"
+  },
+  "receipt": {
+    "receipt_hash": "0x2bdf28fb4bfc679eba0e4bad04f813ce4648bc6036af49a0a8b6b74c16d3426d",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "5130",
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795006985
+  },
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "params": {
+      "location": "Lagos, Nigeria",
+      "date": "2026-11-17"
+    }
+  },
+  "minerId": "64174",
+  "rail": "escrow"
+}

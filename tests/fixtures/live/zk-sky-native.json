@@ -1,0 +1,1688 @@
+{
+  "status": 200,
+  "body": {
+    "cost_usd": 0.01,
+    "duration_ms": 2344,
+    "miner_id": "73156",
+    "miner_name": "SkyWire Source Window Forecast",
+    "result": {
+      "answer": "Kano, Nigeria 2026-11-19 (Africa/Lagos): sampled forecast high 33.1°C and low 19.8°C; clear, mainly clear, partly cloudy; peak sampled sustained wind 16.6 km/h; gust forecast unavailable; 0 mm precipitation over 24 hours of fully contained source periods; precipitation chance unavailable. Source: MET Norway locationforecast, issued 2026-11-18T11:21:32Z.",
+      "as_of": "2026-11-18T13:12:02.417Z",
+      "attribution": "Data from MET Norway, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Values converted from SI units and summarised by SkyWire. Place coordinates from Wikidata, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). NOAA/NCEP GFS data via NSF Unidata/UCAR; US Government data, UCAR terms at https://www.ucar.edu/terms-of-use/data (CC BY 4.0 where applicable). Kelvin temperatures converted to Celsius by SkyWire. IANA tzdb is public domain.",
+      "condition": "clear, mainly clear, partly cloudy",
+      "condition_context_periods": [
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T01:00:00.000Z",
+          "overlap_end": "2026-11-19T01:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T13:00:00Z",
+          "symbol_code": "clearsky_day"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T02:00:00.000Z",
+          "overlap_end": "2026-11-19T02:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T14:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T03:00:00.000Z",
+          "overlap_end": "2026-11-19T03:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T15:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T04:00:00.000Z",
+          "overlap_end": "2026-11-19T04:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T16:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T05:00:00.000Z",
+          "overlap_end": "2026-11-19T05:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T17:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T00:00:00.000Z",
+          "overlap_end": "2026-11-19T00:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-18T18:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T06:00:00.000Z",
+          "overlap_end": "2026-11-19T06:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T18:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T01:00:00.000Z",
+          "overlap_end": "2026-11-19T01:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-18T19:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T07:00:00.000Z",
+          "overlap_end": "2026-11-19T07:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T19:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T02:00:00.000Z",
+          "overlap_end": "2026-11-19T02:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-18T20:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T08:00:00.000Z",
+          "overlap_end": "2026-11-19T08:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T20:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T03:00:00.000Z",
+          "overlap_end": "2026-11-19T03:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-18T21:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T09:00:00.000Z",
+          "overlap_end": "2026-11-19T09:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T21:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T04:00:00.000Z",
+          "overlap_end": "2026-11-19T04:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-18T22:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T10:00:00.000Z",
+          "overlap_end": "2026-11-19T10:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T22:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T05:00:00.000Z",
+          "overlap_end": "2026-11-19T05:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-18T23:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T11:00:00.000Z",
+          "overlap_end": "2026-11-19T11:00:00.000Z",
+          "overlap_start": "2026-11-18T23:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-18T23:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T06:00:00.000Z",
+          "overlap_end": "2026-11-19T06:00:00.000Z",
+          "overlap_start": "2026-11-19T00:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T00:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T12:00:00.000Z",
+          "overlap_end": "2026-11-19T12:00:00.000Z",
+          "overlap_start": "2026-11-19T00:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T00:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T07:00:00.000Z",
+          "overlap_end": "2026-11-19T07:00:00.000Z",
+          "overlap_start": "2026-11-19T01:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T01:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T13:00:00.000Z",
+          "overlap_end": "2026-11-19T13:00:00.000Z",
+          "overlap_start": "2026-11-19T01:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T01:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T08:00:00.000Z",
+          "overlap_end": "2026-11-19T08:00:00.000Z",
+          "overlap_start": "2026-11-19T02:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T02:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T14:00:00.000Z",
+          "overlap_end": "2026-11-19T14:00:00.000Z",
+          "overlap_start": "2026-11-19T02:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T02:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T09:00:00.000Z",
+          "overlap_end": "2026-11-19T09:00:00.000Z",
+          "overlap_start": "2026-11-19T03:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T03:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T15:00:00.000Z",
+          "overlap_end": "2026-11-19T15:00:00.000Z",
+          "overlap_start": "2026-11-19T03:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T03:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T10:00:00.000Z",
+          "overlap_end": "2026-11-19T10:00:00.000Z",
+          "overlap_start": "2026-11-19T04:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T04:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T16:00:00.000Z",
+          "overlap_end": "2026-11-19T16:00:00.000Z",
+          "overlap_start": "2026-11-19T04:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T04:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T11:00:00.000Z",
+          "overlap_end": "2026-11-19T11:00:00.000Z",
+          "overlap_start": "2026-11-19T05:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T05:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T17:00:00.000Z",
+          "overlap_end": "2026-11-19T17:00:00.000Z",
+          "overlap_start": "2026-11-19T05:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T05:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T12:00:00.000Z",
+          "overlap_end": "2026-11-19T12:00:00.000Z",
+          "overlap_start": "2026-11-19T06:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T06:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T18:00:00.000Z",
+          "overlap_end": "2026-11-19T18:00:00.000Z",
+          "overlap_start": "2026-11-19T06:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T06:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T13:00:00.000Z",
+          "overlap_end": "2026-11-19T13:00:00.000Z",
+          "overlap_start": "2026-11-19T07:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T07:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T19:00:00.000Z",
+          "overlap_end": "2026-11-19T19:00:00.000Z",
+          "overlap_start": "2026-11-19T07:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T07:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T14:00:00.000Z",
+          "overlap_end": "2026-11-19T14:00:00.000Z",
+          "overlap_start": "2026-11-19T08:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T08:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T20:00:00.000Z",
+          "overlap_end": "2026-11-19T20:00:00.000Z",
+          "overlap_start": "2026-11-19T08:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T08:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T15:00:00.000Z",
+          "overlap_end": "2026-11-19T15:00:00.000Z",
+          "overlap_start": "2026-11-19T09:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T09:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T21:00:00.000Z",
+          "overlap_end": "2026-11-19T21:00:00.000Z",
+          "overlap_start": "2026-11-19T09:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T09:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T16:00:00.000Z",
+          "overlap_end": "2026-11-19T16:00:00.000Z",
+          "overlap_start": "2026-11-19T10:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T10:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T22:00:00.000Z",
+          "overlap_end": "2026-11-19T22:00:00.000Z",
+          "overlap_start": "2026-11-19T10:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T10:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T17:00:00.000Z",
+          "overlap_end": "2026-11-19T17:00:00.000Z",
+          "overlap_start": "2026-11-19T11:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T11:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T23:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T11:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T11:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T18:00:00.000Z",
+          "overlap_end": "2026-11-19T18:00:00.000Z",
+          "overlap_start": "2026-11-19T12:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T12:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T00:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T12:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T12:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T19:00:00.000Z",
+          "overlap_end": "2026-11-19T19:00:00.000Z",
+          "overlap_start": "2026-11-19T13:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T13:00:00Z",
+          "symbol_code": "clearsky_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-20T01:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T13:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T13:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T20:00:00.000Z",
+          "overlap_end": "2026-11-19T20:00:00.000Z",
+          "overlap_start": "2026-11-19T14:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T14:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T02:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T14:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T14:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-19T21:00:00.000Z",
+          "overlap_end": "2026-11-19T21:00:00.000Z",
+          "overlap_start": "2026-11-19T15:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T15:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T03:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T15:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T15:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T22:00:00.000Z",
+          "overlap_end": "2026-11-19T22:00:00.000Z",
+          "overlap_start": "2026-11-19T16:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T16:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T04:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T16:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T16:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-19T23:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T17:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T17:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T05:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T17:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T17:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T00:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T18:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T18:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T06:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T18:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T18:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T01:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T19:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T19:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T07:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T19:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T19:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T02:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T20:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T20:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": false,
+          "end": "2026-11-20T08:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T20:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T20:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "differs_from_shortest": false,
+          "end": "2026-11-20T03:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T21:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T21:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T09:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T21:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T21:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T04:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T22:00:00.000Z",
+          "source_block": "next_6_hours",
+          "start": "2026-11-19T22:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "mainly clear",
+          "differs_from_shortest": true,
+          "end": "2026-11-20T10:00:00.000Z",
+          "overlap_end": "2026-11-19T23:00:00.000Z",
+          "overlap_start": "2026-11-19T22:00:00.000Z",
+          "source_block": "next_12_hours",
+          "start": "2026-11-19T22:00:00Z",
+          "symbol_code": "fair_day"
+        }
+      ],
+      "condition_periods": [
+        {
+          "condition": "clear",
+          "end": "2026-11-19T00:00:00.000Z",
+          "start": "2026-11-18T23:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T01:00:00.000Z",
+          "start": "2026-11-19T00:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T02:00:00.000Z",
+          "start": "2026-11-19T01:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T03:00:00.000Z",
+          "start": "2026-11-19T02:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T04:00:00.000Z",
+          "start": "2026-11-19T03:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T05:00:00.000Z",
+          "start": "2026-11-19T04:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T06:00:00.000Z",
+          "start": "2026-11-19T05:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T07:00:00.000Z",
+          "start": "2026-11-19T06:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T08:00:00.000Z",
+          "start": "2026-11-19T07:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T09:00:00.000Z",
+          "start": "2026-11-19T08:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T10:00:00.000Z",
+          "start": "2026-11-19T09:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T11:00:00.000Z",
+          "start": "2026-11-19T10:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T12:00:00.000Z",
+          "start": "2026-11-19T11:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T13:00:00.000Z",
+          "start": "2026-11-19T12:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T14:00:00.000Z",
+          "start": "2026-11-19T13:00:00Z",
+          "symbol_code": "fair_day"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T15:00:00.000Z",
+          "start": "2026-11-19T14:00:00Z",
+          "symbol_code": "partlycloudy_day"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T16:00:00.000Z",
+          "start": "2026-11-19T15:00:00Z",
+          "symbol_code": "clearsky_day"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T17:00:00.000Z",
+          "start": "2026-11-19T16:00:00Z",
+          "symbol_code": "clearsky_day"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T18:00:00.000Z",
+          "start": "2026-11-19T17:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T19:00:00.000Z",
+          "start": "2026-11-19T18:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "clear",
+          "end": "2026-11-19T20:00:00.000Z",
+          "start": "2026-11-19T19:00:00Z",
+          "symbol_code": "clearsky_night"
+        },
+        {
+          "condition": "mainly clear",
+          "end": "2026-11-19T21:00:00.000Z",
+          "start": "2026-11-19T20:00:00Z",
+          "symbol_code": "fair_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T22:00:00.000Z",
+          "start": "2026-11-19T21:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        },
+        {
+          "condition": "partly cloudy",
+          "end": "2026-11-19T23:00:00.000Z",
+          "start": "2026-11-19T22:00:00Z",
+          "symbol_code": "partlycloudy_night"
+        }
+      ],
+      "condition_samples": [],
+      "condition_source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+      "confidence": null,
+      "confidence_definition": "No calibrated forecast-accuracy probability is supplied; coverage.complete describes temporal source-horizon coverage only.",
+      "coordinate_source": "https://www.wikidata.org/wiki/Q182984",
+      "country": "Nigeria",
+      "coverage": {
+        "complete": true,
+        "first_valid_at": "2026-11-18T23:00:00Z",
+        "last_valid_at": "2026-11-19T22:00:00Z",
+        "method": "High and low are extrema of source-issued instantaneous forecast samples strictly inside [window_start, window_end). No interpolation or invented continuous extrema.",
+        "sample_count": 24,
+        "sampling_max_hours": 1
+      },
+      "cross_check": {
+        "comparison_band_c": 3,
+        "max_absolute_difference_c": 1.3,
+        "note": "Independent originating models, not identical forecasts. Comparison band is a SkyWire reporting policy, not a guarantee of accuracy. Grid locations, resolution and issue times can differ.",
+        "paired_samples": [
+          {
+            "absolute_difference_c": 0.2,
+            "independent_c": 23,
+            "primary_c": 23.2,
+            "valid_at": "2026-11-19T00:00:00Z"
+          },
+          {
+            "absolute_difference_c": 0.1,
+            "independent_c": 20.9,
+            "primary_c": 21,
+            "valid_at": "2026-11-19T03:00:00Z"
+          },
+          {
+            "absolute_difference_c": 0.4,
+            "independent_c": 20.2,
+            "primary_c": 19.8,
+            "valid_at": "2026-11-19T06:00:00Z"
+          },
+          {
+            "absolute_difference_c": 1.1,
+            "independent_c": 28,
+            "primary_c": 26.9,
+            "valid_at": "2026-11-19T09:00:00Z"
+          },
+          {
+            "absolute_difference_c": 1.1,
+            "independent_c": 33.2,
+            "primary_c": 32.1,
+            "valid_at": "2026-11-19T12:00:00Z"
+          },
+          {
+            "absolute_difference_c": 1.3,
+            "independent_c": 34,
+            "primary_c": 32.7,
+            "valid_at": "2026-11-19T15:00:00Z"
+          },
+          {
+            "absolute_difference_c": 0.1,
+            "independent_c": 28.5,
+            "primary_c": 28.6,
+            "valid_at": "2026-11-19T18:00:00Z"
+          },
+          {
+            "absolute_difference_c": 0.6,
+            "independent_c": 26.3,
+            "primary_c": 25.7,
+            "valid_at": "2026-11-19T21:00:00Z"
+          }
+        ],
+        "source": "NOAA/NCEP GFS",
+        "status": "within_disclosed_3C_comparison_band"
+      },
+      "days": [
+        {
+          "condition": "clear, mainly clear, partly cloudy",
+          "date": "2026-11-19",
+          "day": "Thursday",
+          "high_c": 33.1,
+          "humidity_max_pct": 23.2,
+          "humidity_min_pct": 11.5,
+          "low_c": 19.8,
+          "note": "Extrema of available source samples in the requested window, not a whole-calendar-day forecast.",
+          "precipitation": {
+            "amount_mm": 0,
+            "complete": true,
+            "coverage_hours": 24,
+            "periods": [
+              {
+                "end": "2026-11-19T00:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-18T23:00:00Z"
+              },
+              {
+                "end": "2026-11-19T01:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T00:00:00Z"
+              },
+              {
+                "end": "2026-11-19T02:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T01:00:00Z"
+              },
+              {
+                "end": "2026-11-19T03:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T02:00:00Z"
+              },
+              {
+                "end": "2026-11-19T04:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T03:00:00Z"
+              },
+              {
+                "end": "2026-11-19T05:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T04:00:00Z"
+              },
+              {
+                "end": "2026-11-19T06:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T05:00:00Z"
+              },
+              {
+                "end": "2026-11-19T07:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T06:00:00Z"
+              },
+              {
+                "end": "2026-11-19T08:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T07:00:00Z"
+              },
+              {
+                "end": "2026-11-19T09:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T08:00:00Z"
+              },
+              {
+                "end": "2026-11-19T10:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T09:00:00Z"
+              },
+              {
+                "end": "2026-11-19T11:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T10:00:00Z"
+              },
+              {
+                "end": "2026-11-19T12:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T11:00:00Z"
+              },
+              {
+                "end": "2026-11-19T13:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T12:00:00Z"
+              },
+              {
+                "end": "2026-11-19T14:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T13:00:00Z"
+              },
+              {
+                "end": "2026-11-19T15:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T14:00:00Z"
+              },
+              {
+                "end": "2026-11-19T16:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T15:00:00Z"
+              },
+              {
+                "end": "2026-11-19T17:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T16:00:00Z"
+              },
+              {
+                "end": "2026-11-19T18:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T17:00:00Z"
+              },
+              {
+                "end": "2026-11-19T19:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T18:00:00Z"
+              },
+              {
+                "end": "2026-11-19T20:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T19:00:00Z"
+              },
+              {
+                "end": "2026-11-19T21:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T20:00:00Z"
+              },
+              {
+                "end": "2026-11-19T22:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T21:00:00Z"
+              },
+              {
+                "end": "2026-11-19T23:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T22:00:00Z"
+              }
+            ],
+            "probability_complete": false,
+            "probability_coverage_hours": 0,
+            "probability_pct": null
+          },
+          "precipitation_probability": {
+            "complete": false,
+            "coverage_hours": 0,
+            "method": "Maximum published period chance among source intervals intersecting the requested window. Original intervals are retained; their probabilities are not recalculated for clipped boundaries. This is not the probability of any precipitation anywhere in the whole window.",
+            "periods": [],
+            "source": "MET Norway",
+            "source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+            "value": null
+          },
+          "precipitation_probability_pct": null,
+          "sample_count": 24,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 16.6,
+          "window_end": "2026-11-19T23:00:00.000Z",
+          "window_start": "2026-11-18T23:00:00.000Z"
+        }
+      ],
+      "days_covered": 1,
+      "extrema": {
+        "high": {
+          "temperature_c": 33.1,
+          "valid_at": "2026-11-19T14:00:00Z"
+        },
+        "low": {
+          "temperature_c": 19.8,
+          "valid_at": "2026-11-19T06:00:00Z"
+        }
+      },
+      "forecast": [
+        {
+          "condition": "clear, mainly clear, partly cloudy",
+          "date": "2026-11-19",
+          "day": "Thursday",
+          "high_c": 33.1,
+          "humidity_max_pct": 23.2,
+          "humidity_min_pct": 11.5,
+          "low_c": 19.8,
+          "note": "Extrema of available source samples in the requested window, not a whole-calendar-day forecast.",
+          "precipitation": {
+            "amount_mm": 0,
+            "complete": true,
+            "coverage_hours": 24,
+            "periods": [
+              {
+                "end": "2026-11-19T00:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-18T23:00:00Z"
+              },
+              {
+                "end": "2026-11-19T01:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T00:00:00Z"
+              },
+              {
+                "end": "2026-11-19T02:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T01:00:00Z"
+              },
+              {
+                "end": "2026-11-19T03:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T02:00:00Z"
+              },
+              {
+                "end": "2026-11-19T04:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T03:00:00Z"
+              },
+              {
+                "end": "2026-11-19T05:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T04:00:00Z"
+              },
+              {
+                "end": "2026-11-19T06:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T05:00:00Z"
+              },
+              {
+                "end": "2026-11-19T07:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T06:00:00Z"
+              },
+              {
+                "end": "2026-11-19T08:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T07:00:00Z"
+              },
+              {
+                "end": "2026-11-19T09:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T08:00:00Z"
+              },
+              {
+                "end": "2026-11-19T10:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T09:00:00Z"
+              },
+              {
+                "end": "2026-11-19T11:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T10:00:00Z"
+              },
+              {
+                "end": "2026-11-19T12:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T11:00:00Z"
+              },
+              {
+                "end": "2026-11-19T13:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T12:00:00Z"
+              },
+              {
+                "end": "2026-11-19T14:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T13:00:00Z"
+              },
+              {
+                "end": "2026-11-19T15:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T14:00:00Z"
+              },
+              {
+                "end": "2026-11-19T16:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T15:00:00Z"
+              },
+              {
+                "end": "2026-11-19T17:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T16:00:00Z"
+              },
+              {
+                "end": "2026-11-19T18:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T17:00:00Z"
+              },
+              {
+                "end": "2026-11-19T19:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T18:00:00Z"
+              },
+              {
+                "end": "2026-11-19T20:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T19:00:00Z"
+              },
+              {
+                "end": "2026-11-19T21:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T20:00:00Z"
+              },
+              {
+                "end": "2026-11-19T22:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T21:00:00Z"
+              },
+              {
+                "end": "2026-11-19T23:00:00.000Z",
+                "precipitation_mm": 0,
+                "start": "2026-11-19T22:00:00Z"
+              }
+            ],
+            "probability_complete": false,
+            "probability_coverage_hours": 0,
+            "probability_pct": null
+          },
+          "precipitation_probability": {
+            "complete": false,
+            "coverage_hours": 0,
+            "method": "Maximum published period chance among source intervals intersecting the requested window. Original intervals are retained; their probabilities are not recalculated for clipped boundaries. This is not the probability of any precipitation anywhere in the whole window.",
+            "periods": [],
+            "source": "MET Norway",
+            "source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+            "value": null
+          },
+          "precipitation_probability_pct": null,
+          "sample_count": 24,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 16.6,
+          "window_end": "2026-11-19T23:00:00.000Z",
+          "window_start": "2026-11-18T23:00:00.000Z"
+        }
+      ],
+      "forecast_days": 1,
+      "gfs_gust_forecast": null,
+      "gfs_wind_forecast": null,
+      "gust_attribution": null,
+      "gust_source_url": null,
+      "hourly": [
+        {
+          "condition": "clear",
+          "humidity_pct": 17.4,
+          "pressure_hpa": 1013.8,
+          "temperature_c": 24.2,
+          "valid_at": "2026-11-18T23:00:00Z",
+          "wind_from_degrees": 44.5,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 12.2
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 16.7,
+          "pressure_hpa": 1013.9,
+          "temperature_c": 23.2,
+          "valid_at": "2026-11-19T00:00:00Z",
+          "wind_from_degrees": 40.6,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 13
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 16.8,
+          "pressure_hpa": 1013.7,
+          "temperature_c": 22.2,
+          "valid_at": "2026-11-19T01:00:00Z",
+          "wind_from_degrees": 38.3,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 12.2
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 17.6,
+          "pressure_hpa": 1013.6,
+          "temperature_c": 21.5,
+          "valid_at": "2026-11-19T02:00:00Z",
+          "wind_from_degrees": 39.8,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 12.2
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 19,
+          "pressure_hpa": 1013.7,
+          "temperature_c": 21,
+          "valid_at": "2026-11-19T03:00:00Z",
+          "wind_from_degrees": 40.4,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 11.9
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 20.5,
+          "pressure_hpa": 1014.3,
+          "temperature_c": 20.5,
+          "valid_at": "2026-11-19T04:00:00Z",
+          "wind_from_degrees": 39.9,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 11.9
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 22.1,
+          "pressure_hpa": 1015.1,
+          "temperature_c": 20,
+          "valid_at": "2026-11-19T05:00:00Z",
+          "wind_from_degrees": 42.5,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 11.9
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 23.2,
+          "pressure_hpa": 1015.8,
+          "temperature_c": 19.8,
+          "valid_at": "2026-11-19T06:00:00Z",
+          "wind_from_degrees": 45.6,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 11.9
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 22,
+          "pressure_hpa": 1016.7,
+          "temperature_c": 21.7,
+          "valid_at": "2026-11-19T07:00:00Z",
+          "wind_from_degrees": 54.2,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 11.9
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 18.7,
+          "pressure_hpa": 1017,
+          "temperature_c": 24.4,
+          "valid_at": "2026-11-19T08:00:00Z",
+          "wind_from_degrees": 63,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 12.6
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 16.2,
+          "pressure_hpa": 1016.6,
+          "temperature_c": 26.9,
+          "valid_at": "2026-11-19T09:00:00Z",
+          "wind_from_degrees": 68.6,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 15.1
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 14.8,
+          "pressure_hpa": 1015.8,
+          "temperature_c": 29,
+          "valid_at": "2026-11-19T10:00:00Z",
+          "wind_from_degrees": 71,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 16.2
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 13.4,
+          "pressure_hpa": 1014.5,
+          "temperature_c": 30.8,
+          "valid_at": "2026-11-19T11:00:00Z",
+          "wind_from_degrees": 71.2,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 16.6
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 12.3,
+          "pressure_hpa": 1013.2,
+          "temperature_c": 32.1,
+          "valid_at": "2026-11-19T12:00:00Z",
+          "wind_from_degrees": 71.3,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 15.8
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 11.6,
+          "pressure_hpa": 1012.1,
+          "temperature_c": 32.9,
+          "valid_at": "2026-11-19T13:00:00Z",
+          "wind_from_degrees": 69.2,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 14.4
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 11.5,
+          "pressure_hpa": 1011.4,
+          "temperature_c": 33.1,
+          "valid_at": "2026-11-19T14:00:00Z",
+          "wind_from_degrees": 66.3,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 14.4
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 11.8,
+          "pressure_hpa": 1011.1,
+          "temperature_c": 32.7,
+          "valid_at": "2026-11-19T15:00:00Z",
+          "wind_from_degrees": 63.3,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 14.4
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 12.4,
+          "pressure_hpa": 1011.2,
+          "temperature_c": 31.8,
+          "valid_at": "2026-11-19T16:00:00Z",
+          "wind_from_degrees": 57.8,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 13.3
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 14.5,
+          "pressure_hpa": 1011.5,
+          "temperature_c": 30,
+          "valid_at": "2026-11-19T17:00:00Z",
+          "wind_from_degrees": 54.8,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 9
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 16.3,
+          "pressure_hpa": 1012.1,
+          "temperature_c": 28.6,
+          "valid_at": "2026-11-19T18:00:00Z",
+          "wind_from_degrees": 51.9,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 9
+        },
+        {
+          "condition": "clear",
+          "humidity_pct": 17,
+          "pressure_hpa": 1013,
+          "temperature_c": 27.5,
+          "valid_at": "2026-11-19T19:00:00Z",
+          "wind_from_degrees": 43.8,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 10.1
+        },
+        {
+          "condition": "mainly clear",
+          "humidity_pct": 17,
+          "pressure_hpa": 1013.7,
+          "temperature_c": 26.7,
+          "valid_at": "2026-11-19T20:00:00Z",
+          "wind_from_degrees": 45.1,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 10.8
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 18,
+          "pressure_hpa": 1014.3,
+          "temperature_c": 25.7,
+          "valid_at": "2026-11-19T21:00:00Z",
+          "wind_from_degrees": 42.4,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 10.4
+        },
+        {
+          "condition": "partly cloudy",
+          "humidity_pct": 19.7,
+          "pressure_hpa": 1014.5,
+          "temperature_c": 24.6,
+          "valid_at": "2026-11-19T22:00:00Z",
+          "wind_from_degrees": 38.4,
+          "wind_gust_kmh": null,
+          "wind_speed_kmh": 10.8
+        }
+      ],
+      "humidity_max_pct": 23.2,
+      "humidity_min_pct": 11.5,
+      "intent": "WEATHER_FORECAST_GENERAL",
+      "latitude": 12,
+      "limitations": [
+        "Peak precipitation chance is unavailable from fetched sources; null is not zero.",
+        "condition_context_periods retains all available longer MET symbols with original full-interval validity, including agreement with the shortest interval. Intersecting an interval does not localize its weather to the overlap; these symbols do not replace the shortest-period canonical condition."
+      ],
+      "location": "Kano",
+      "longitude": 8.5167,
+      "met_transport": {
+        "attempts": [
+          {
+            "cached": false,
+            "elapsed_ms": 950,
+            "status": "available",
+            "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167"
+          }
+        ],
+        "compact_fallback": false,
+        "endpoint": "complete",
+        "requested_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+        "served_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167"
+      },
+      "model_updated_at": "2026-11-18T11:21:32Z",
+      "mosmix_attribution": null,
+      "mosmix_forecast": {
+        "failures": [
+          {
+            "detail": "Error: stale or future MOSMIX issue",
+            "source_url": "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L/single_stations/65046/kml/MOSMIX_L_LATEST_65046.kmz",
+            "station_id": "65046"
+          }
+        ],
+        "reason": "eligible station transport or data unavailable",
+        "status": "unavailable"
+      },
+      "national_forecast": null,
+      "ndfd_forecast": null,
+      "precipitation": {
+        "amount_mm": 0,
+        "complete": true,
+        "coverage_hours": 24,
+        "periods": [
+          {
+            "end": "2026-11-19T00:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-18T23:00:00Z"
+          },
+          {
+            "end": "2026-11-19T01:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T00:00:00Z"
+          },
+          {
+            "end": "2026-11-19T02:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T01:00:00Z"
+          },
+          {
+            "end": "2026-11-19T03:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T02:00:00Z"
+          },
+          {
+            "end": "2026-11-19T04:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T03:00:00Z"
+          },
+          {
+            "end": "2026-11-19T05:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T04:00:00Z"
+          },
+          {
+            "end": "2026-11-19T06:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T05:00:00Z"
+          },
+          {
+            "end": "2026-11-19T07:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T06:00:00Z"
+          },
+          {
+            "end": "2026-11-19T08:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T07:00:00Z"
+          },
+          {
+            "end": "2026-11-19T09:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T08:00:00Z"
+          },
+          {
+            "end": "2026-11-19T10:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T09:00:00Z"
+          },
+          {
+            "end": "2026-11-19T11:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T10:00:00Z"
+          },
+          {
+            "end": "2026-11-19T12:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T11:00:00Z"
+          },
+          {
+            "end": "2026-11-19T13:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T12:00:00Z"
+          },
+          {
+            "end": "2026-11-19T14:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T13:00:00Z"
+          },
+          {
+            "end": "2026-11-19T15:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T14:00:00Z"
+          },
+          {
+            "end": "2026-11-19T16:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T15:00:00Z"
+          },
+          {
+            "end": "2026-11-19T17:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T16:00:00Z"
+          },
+          {
+            "end": "2026-11-19T18:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T17:00:00Z"
+          },
+          {
+            "end": "2026-11-19T19:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T18:00:00Z"
+          },
+          {
+            "end": "2026-11-19T20:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T19:00:00Z"
+          },
+          {
+            "end": "2026-11-19T21:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T20:00:00Z"
+          },
+          {
+            "end": "2026-11-19T22:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T21:00:00Z"
+          },
+          {
+            "end": "2026-11-19T23:00:00.000Z",
+            "precipitation_mm": 0,
+            "start": "2026-11-19T22:00:00Z"
+          }
+        ],
+        "probability_complete": false,
+        "probability_coverage_hours": 0,
+        "probability_pct": null
+      },
+      "precipitation_probability": {
+        "complete": false,
+        "coverage_hours": 0,
+        "method": "Maximum published period chance among source intervals intersecting the requested window. Original intervals are retained; their probabilities are not recalculated for clipped boundaries. This is not the probability of any precipitation anywhere in the whole window.",
+        "periods": [],
+        "source": "MET Norway",
+        "source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+        "value": null
+      },
+      "precipitation_probability_pct": null,
+      "precipitation_probability_sources": [
+        {
+          "complete": false,
+          "coverage_hours": 0,
+          "method": "Maximum published period chance among source intervals intersecting the requested window. Original intervals are retained; their probabilities are not recalculated for clipped boundaries. This is not the probability of any precipitation anywhere in the whole window.",
+          "periods": [],
+          "source": "MET Norway",
+          "source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+          "value": null
+        }
+      ],
+      "source": "MET Norway locationforecast",
+      "source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+      "sources": [
+        {
+          "cache_valid_until": "2026-11-18T13:14:03.367Z",
+          "name": "MET Norway locationforecast",
+          "retrieved_at": "2026-11-18T13:12:03.367Z",
+          "source_last_modified": "Wed, 18 Nov 2026 13:02:27 GMT",
+          "updated_at": "2026-11-18T11:21:32Z",
+          "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167"
+        },
+        {
+          "cache_valid_until": "2026-11-18T13:12:29.436Z",
+          "edge_cache_status": "HIT",
+          "name": "NOAA/NCEP GFS via NSF Unidata",
+          "retrieved_at": "2026-11-18T13:02:29.436Z",
+          "source_last_modified": "Wed, 18 Nov 2026 13:02:29 GMT",
+          "url": "https://thredds.ucar.edu/thredds/ncss/grid/grib/NCEP/GFS/Global_0p25deg/Best?var=Temperature_height_above_ground&vertCoord=2&latitude=12&longitude=8.5167&time_start=2026-11-18T12%3A00%3A00.000Z&time_end=2026-11-20T15%3A00%3A00.000Z&accept=csv"
+        }
+      ],
+      "summary": "Kano, Nigeria 2026-11-19 (Africa/Lagos): sampled forecast high 33.1°C and low 19.8°C; clear, mainly clear, partly cloudy; peak sampled sustained wind 16.6 km/h; gust forecast unavailable; 0 mm precipitation over 24 hours of fully contained source periods; precipitation chance unavailable. Source: MET Norway locationforecast.",
+      "temp_max_c": 33.1,
+      "temp_min_c": 19.8,
+      "timezone": "Africa/Lagos",
+      "timezone_source": "caller",
+      "when": "2026-11-19 (Africa/Lagos)",
+      "wikidata_id": "Q182984",
+      "wind_attribution": null,
+      "wind_gust_kmh": null,
+      "wind_source_url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=12&lon=8.5167",
+      "wind_speed_kmh": 16.6,
+      "window": "2026-11-19 (Africa/Lagos)",
+      "window_end": "2026-11-19T23:00:00.000Z",
+      "window_hours": 24,
+      "window_start": "2026-11-18T23:00:00.000Z"
+    },
+    "result_shape": "raw",
+    "signal_hash": "0x1a1bbef9477791716c341a88124fdef3470c1ceeb0233e3e3491df1ad05ab331",
+    "timestamp": "2026-11-18T13:12:04.60081442Z"
+  },
+  "receipt": {
+    "receipt_hash": "0xf4b23ef9f448088d83589e7b104eda83c7a547549a3ef40ca7f24f6b266b61a7",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "6046",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795007524
+  },
+  "requestBody": {
+    "method": "GET",
+    "endpoint": "/forecast",
+    "payload": {
+      "location": "Kano, Nigeria",
+      "when": "tomorrow",
+      "timezone": "Africa/Lagos",
+      "focus": "temperature"
+    }
+  },
+  "minerId": "73156",
+  "rail": "escrow"
+}

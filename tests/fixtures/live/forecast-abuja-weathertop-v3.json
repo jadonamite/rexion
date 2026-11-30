@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "body": {
+    "miner_id": "82920263",
+    "miner_name": "WeatherTop V3 Forecast",
+    "endpoint": "/weather-forecast",
+    "result": {
+      "location": "Abuja, FCT, Nigeria",
+      "when": "2026-11-18T14:00:00",
+      "temp_max_c": 34.4,
+      "temp_min_c": 23.8,
+      "precipitation_probability_pct": 0,
+      "condition": "cloudy"
+    },
+    "result_shape": "intent",
+    "format_version": 4,
+    "field_status": {
+      "location": "ok",
+      "when": "ok",
+      "temp_max_c": "ok",
+      "temp_min_c": "ok",
+      "precipitation_probability_pct": "ok",
+      "condition": "ok"
+    },
+    "input": {
+      "location": "Abuja, Nigeria",
+      "window_hours": 30
+    },
+    "input_schema_version": 4,
+    "cost_usd": 0.01,
+    "duration_ms": 480,
+    "timestamp": "2026-11-18T13:03:26.371590982Z",
+    "reasoning": "Intent: miner weathertop-v3 given by the caller\nMiner: input schema v4 mapped in code to GET /weather-forecast",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "intent_version": 1,
+    "signal_hash": "0x268844fc12348e07f691c00c93827f18c718a8bd50877ba14d3b00f68752958c"
+  },
+  "receipt": {
+    "receipt_hash": "0x2d8f3402c20987c51686eb2dc519a1856b3bf7504a9445f6c30b32e3be1e8f4a",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "311",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795007008
+  },
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "params": {
+      "location": "Abuja, Nigeria",
+      "window_hours": 30
+    }
+  },
+  "minerId": "82920263",
+  "rail": "escrow",
+  "family": "open-meteo",
+  "at": "2026-11-18T13:03:29.001Z"
+}

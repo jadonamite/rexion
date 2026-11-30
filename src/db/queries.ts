@@ -1,0 +1,167 @@
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+import type { RunStore, House } from "../core/run";
+import type { GradeStore, DueRun } from "../core/grading";
+import type { Result } from "../core/decide";
+import { HouseBudgetConflictError, HouseThrottledError, customTaskProvenance, parseHouseSettings, validEditToken, validHouseId, type HouseSettings } from "../core/houses";
+
+export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
+export const CREATIONS_PER_CLIENT_DAY = 5;
+export const CREATIONS_PER_DAY = 100;
+export const clientHash = (secret: string, address: string) => createHmac("sha256", secret).update(address).digest("hex");
+export function makeDatabase(url: string) {
+  const sql = neon(url);
+  const query = async (text: string, values: unknown[] = []) => await sql.query(text, values) as Record<string, unknown>[];
+  const store: RunStore = {
+    async createRun(house, date, now) {
+      const rows = await query(`INSERT INTO runs(house_id,forecast_date,started_at,house_snapshot) VALUES($1,$2,$3,$4) RETURNING id`, [house.id,date,now.toISOString(),JSON.stringify(house)]);
+      return String(rows[0].id);
+    },
+    async reserve(run, amount) {
+      const rows = await query(`SELECT reserve_spend($1,$2) AS id`, [run,amount.toString()]);
+      return rows[0].id ? String(rows[0].id) : null;
+    },
+    async settle(id, actual) { await query(`SELECT settle_spend($1,$2)`,[id,actual.toString()]); },
+    async release(id) { await query(`SELECT release_spend($1)`,[id]); },
+    async startPurchase(p) {
+      const rows = await query(`INSERT INTO purchases(run_id,reservation_id,kind,town,target_date,miner_id,miner_slug,family,model,request_json,usable,reason,cost_usdc) VALUES($1,$2,'forecast',$3,$4,$5,$6,$7,$7,$8,false,'pending',0) RETURNING id`, [p.runId,p.reservationId,p.town,p.targetDate,p.miner.id,p.miner.slug,p.miner.family,JSON.stringify(p.request)]);
+      return String(rows[0].id);
+    },
+    async finishPurchase(id,p) {
+      const f = p.forecast;
+      const body = p.response?.body as Record<string,unknown> | undefined;
+      await query(`UPDATE purchases SET http_status=$2,result_json=$3,receipt_json=$4,usable=$5,reason=$6,temp_max_c=$7,cost_usdc=$8,signal_hash=$9,model_issued_at=$10,approximate=$11 WHERE id=$1`, [id,p.response?.status ?? null,JSON.stringify(p.response?.body ?? null),JSON.stringify(p.response?.receipt ?? null),f.usable,f.usable ? 'ok' : f.reason,f.usable ? f.maxC : null,p.cost.toString(),typeof body?.signal_hash === 'string' ? body.signal_hash : null,f.issuedAt ?? null,f.approximate ?? false]);
+    },
+    async completeRun(id,decision,cost,token) {
+      await sql.transaction([
+        sql.query(`UPDATE runs SET status='complete',result=$2,show_tasks=$3,cost_usdc=$4,completed_at=now() WHERE id=$1 AND status='incomplete'`,[id,decision.result,decision.showTasks,cost.toString()]),
+        ...(token ? [sql.query(`INSERT INTO cards(token,run_id) VALUES($1,$2)`,[token,id])] : []),
+      ]);
+    },
+    async failRun(id,reason) { await query(`UPDATE runs SET failure_reason=$2,result='check_no_forecast',show_tasks=false,cost_usdc=(SELECT COALESCE(SUM(actual_usdc),0) FROM reservations WHERE run_id=$1 AND state='settled') WHERE id=$1 AND status='incomplete'`,[id,reason]); },
+  };
+  async function createHouse(input: unknown, client: string): Promise<{ id: string; editToken: string }> {
+    const settings = parseHouseSettings(input);
+    if (!/^[a-f0-9]{64}$/.test(client)) throw new Error("Invalid client hash");
+    const operatorId = randomUUID(), id = randomUUID(), editToken = randomBytes(24).toString("hex");
+    try { await sql.transaction([
+      sql.query(`SELECT record_house_creation($1,$2,$3)`,[client,CREATIONS_PER_CLIENT_DAY,CREATIONS_PER_DAY]),
+      sql.query(`INSERT INTO operators(id,cap_run_usdc,cap_day_usdc) VALUES($1,$2,$3)`,[operatorId,settings.capRunUsdc,settings.capDayUsdc]),
+      sql.query(`INSERT INTO houses(id,operator_id,edit_token_hash,town,house_type,threshold_c,margin_c,lead_hours) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[id,operatorId,tokenHash(editToken),settings.town,settings.houseType,settings.thresholdC,settings.marginC,settings.leadHours]),
+      sql.query(`INSERT INTO tasks(house_id,label,deadline_local,position,metadata) SELECT $1,t.label,t."deadlineLocal"::time,t.position,t.metadata FROM jsonb_to_recordset($2::jsonb) AS t(label text,"deadlineLocal" text,position integer,metadata jsonb)`,[id,JSON.stringify(settings.tasks)]),
+    ]); } catch (error) {
+      if (error instanceof Error && error.message.includes("house_creation_throttled")) throw new HouseThrottledError("Too many new houses right now. Try again tomorrow.");
+      throw error;
+    }
+    return { id, editToken };
+  }
+  async function houseSettingsForToken(id: string, token: string): Promise<(HouseSettings & { id: string; operatorId: string }) | null> {
+    if (!validHouseId(id) || !validEditToken(token)) return null;
+    const rows = await query(`SELECT h.id,h.operator_id,h.town,h.house_type,h.threshold_c,h.margin_c,h.lead_hours,o.cap_run_usdc,o.cap_day_usdc,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('label',t.label,'deadlineLocal',to_char(t.deadline_local,'HH24:MI'),'position',t.position,'metadata',t.metadata) ORDER BY t.position) FROM tasks t WHERE t.house_id=h.id),'[]'::jsonb) AS tasks
+      FROM houses h JOIN operators o ON o.id=h.operator_id WHERE h.id=$1 AND h.edit_token_hash=$2 AND h.active`,[id,tokenHash(token)]);
+    if (!rows.length) return null;
+    const h = rows[0];
+    return {id:String(h.id),operatorId:String(h.operator_id),town:String(h.town),houseType:String(h.house_type) as HouseSettings["houseType"],thresholdC:Number(h.threshold_c),marginC:Number(h.margin_c),leadHours:Number(h.lead_hours),capRunUsdc:String(h.cap_run_usdc),capDayUsdc:String(h.cap_day_usdc),tasks:h.tasks as HouseSettings["tasks"]};
+  }
+  async function updateHouse(id: string, token: string, input: unknown): Promise<boolean> {
+    if (!validHouseId(id) || !validEditToken(token)) return false;
+    const settings = parseHouseSettings(input);
+    // A separate lock statement makes the following statement see the latest committed reservations.
+    const results = await sql.transaction([
+      sql.query(`SELECT o.id FROM operators o JOIN houses h ON h.operator_id=o.id WHERE h.id=$1 AND h.edit_token_hash=$2 AND h.active FOR UPDATE OF o,h`,[id,tokenHash(token)]),
+      sql.query(`WITH permitted AS (
+        SELECT id,operator_id FROM houses WHERE id=$1 AND edit_token_hash=$2 AND active
+      ), changed_operator AS (
+        UPDATE operators o SET cap_run_usdc=$3,cap_day_usdc=$4
+        WHERE o.id=(SELECT operator_id FROM permitted)
+        AND $4::bigint >= (SELECT COALESCE(SUM(CASE WHEN state='settled' THEN actual_usdc ELSE amount_usdc END),0) FROM reservations WHERE operator_id=o.id AND (state='reserved' OR (state='settled' AND budget_date=(now() AT TIME ZONE 'Africa/Lagos')::date)))
+        AND $3::bigint >= (SELECT COALESCE(MAX(total),0) FROM (SELECT SUM(CASE WHEN v.state='settled' THEN v.actual_usdc ELSE v.amount_usdc END) AS total FROM reservations v JOIN runs r ON r.id=v.run_id WHERE v.operator_id=o.id AND r.status='incomplete' AND v.state IN ('reserved','settled') GROUP BY v.run_id) AS outstanding)
+        RETURNING id
+      ), changed_house AS (
+        UPDATE houses SET town=$5,house_type=$6,threshold_c=$7,margin_c=$8,lead_hours=$9
+        WHERE id=(SELECT id FROM permitted) AND operator_id IN (SELECT id FROM changed_operator) RETURNING id
+      ), cleared AS (
+        DELETE FROM tasks WHERE house_id IN (SELECT id FROM changed_house) RETURNING id
+      ), inserted AS (
+        INSERT INTO tasks(house_id,label,deadline_local,position,metadata)
+        SELECT h.id,t.label,t."deadlineLocal"::time,t.position,t.metadata FROM changed_house h CROSS JOIN jsonb_to_recordset($10::jsonb) AS t(label text,"deadlineLocal" text,position integer,metadata jsonb)
+        WHERE (SELECT COUNT(*) FROM cleared)>=0 RETURNING id
+      ) SELECT (SELECT id FROM changed_house) AS id,(SELECT COUNT(*) FROM inserted) AS task_count`,[id,tokenHash(token),settings.capRunUsdc,settings.capDayUsdc,settings.town,settings.houseType,settings.thresholdC,settings.marginC,settings.leadHours,JSON.stringify(settings.tasks)]),
+    ]);
+    if (!results[0].length) return false;
+    if (!results[1][0].id) throw new HouseBudgetConflictError("The caps cannot be lower than current spending or unresolved reservations.");
+    return true;
+  }
+  async function houseForToken(id: string, token: string): Promise<House | null> {
+    const settings = await houseSettingsForToken(id,token);
+    if (!settings) return null;
+    return {id:settings.id,operatorId:settings.operatorId,town:settings.town,thresholdC:settings.thresholdC,marginC:settings.marginC,leadHours:settings.leadHours,tasks:settings.tasks};
+  }
+  async function runDetails(id: string, houseId: string) {
+    const rows = await query(`SELECT id,house_id,forecast_date,started_at,status,result,show_tasks,cost_usdc,failure_reason,house_snapshot FROM runs WHERE id=$1 AND house_id=$2`,[id,houseId]);
+    if (!rows.length) return null;
+    const purchases = await query(`SELECT id,miner_slug,family,model,model_issued_at,request_json,http_status,result_json,receipt_json,usable,reason,temp_max_c,cost_usdc,signal_hash,approximate FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[id]);
+    const reservations = await query(`SELECT amount_usdc,actual_usdc,state FROM reservations WHERE run_id=$1 ORDER BY created_at,id`,[id]);
+    return { ...rows[0], purchases, reservations } as Record<string, unknown> & { purchases: Record<string,unknown>[]; reservations: Record<string,unknown>[] };
+  }
+  async function cardForToken(token: string) {
+    const rows = await query(`SELECT r.id,r.forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
+    if (!rows.length) return null;
+    const purchases = await query(`SELECT miner_slug,family,model,model_issued_at,temp_max_c,usable,reason,cost_usdc,signal_hash,approximate FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[rows[0].id]);
+    // The public capability grants the preparation card, without the operator capability or identity.
+    const snapshot = rows[0].house_snapshot as House;
+    return { id:rows[0].id,forecastDate:rows[0].forecast_date,status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases };
+  }
+  const gradeStore: GradeStore = {
+    async dueRuns(today, oldest) {
+      const rows = await query(`SELECT r.id,r.house_snapshot->>'town' AS town,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.result,r.show_tasks,(r.house_snapshot->>'thresholdC')::float8 AS threshold_c,
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('purchaseId',p.id,'family',p.family,'minerSlug',p.miner_slug,'maxC',CASE WHEN p.usable THEN p.temp_max_c END) ORDER BY p.paid_at,p.id) FROM purchases p WHERE p.run_id=r.id AND p.kind='forecast'),'[]'::jsonb) AS forecasts
+        FROM runs r WHERE r.status='complete' AND r.result IS NOT NULL AND r.forecast_date < $1::date AND r.forecast_date >= $2::date
+        AND NOT EXISTS (SELECT 1 FROM grades g WHERE g.run_id=r.id) ORDER BY r.forecast_date,r.id`,[today,oldest]);
+      return rows.map(r => ({id:String(r.id),town:String(r.town),forecastDate:String(r.forecast_date),result:r.result as Result,showTasks:Boolean(r.show_tasks),thresholdC:Number(r.threshold_c),forecasts:(r.forecasts as DueRun["forecasts"]).map(f => ({...f,purchaseId:String(f.purchaseId)}))}));
+    },
+    async findObservation(town, date) {
+      const rows = await query(`SELECT id,temp_max_c,obs_kind FROM purchases WHERE kind='observation' AND town=$1 AND target_date=$2 AND usable ORDER BY CASE obs_kind WHEN 'station' THEN 0 ELSE 1 END,paid_at LIMIT 1`,[town,date]);
+      return rows.length ? {purchaseId:String(rows[0].id),maxC:Number(rows[0].temp_max_c),kind:rows[0].obs_kind as "station" | "reanalysis"} : null;
+    },
+    async reserveObservation(amount) {
+      const rows = await query(`SELECT reserve_observation($1) AS id`,[amount.toString()]);
+      return rows[0].id ? String(rows[0].id) : null;
+    },
+    settle: store.settle,
+    release: store.release,
+    async startObservation(p) {
+      const rows = await query(`INSERT INTO purchases(reservation_id,kind,town,target_date,miner_id,miner_slug,family,request_json,usable,reason,cost_usdc,obs_kind) VALUES($1,'observation',$2,$3,$4,$5,$6,$7,false,'pending',0,$6) RETURNING id`,[p.reservationId,p.town,p.date,p.miner.id,p.miner.slug,p.miner.kind,JSON.stringify(p.request)]);
+      return String(rows[0].id);
+    },
+    async finishObservation(id,p) {
+      const o = p.observation;
+      const body = p.response?.body as Record<string,unknown> | undefined;
+      await query(`UPDATE purchases SET http_status=$2,result_json=$3,receipt_json=$4,usable=$5,reason=$6,temp_max_c=$7,cost_usdc=$8,signal_hash=$9 WHERE id=$1`,[id,p.response?.status ?? null,JSON.stringify(p.response?.body ?? null),JSON.stringify(p.response?.receipt ?? null),o.usable,o.usable ? 'ok' : o.reason,o.usable ? o.maxC : null,p.cost.toString(),typeof body?.signal_hash === 'string' ? body.signal_hash : null]);
+    },
+    async saveGrade(runId, observation, grade) {
+      await query(`INSERT INTO grades(run_id,observation_purchase_id,observed_max_c,obs_kind,verdict,provider_errors) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (run_id) DO NOTHING`,[runId,observation.purchaseId,observation.maxC,observation.kind,grade.verdict,JSON.stringify(grade.providerErrors)]);
+    },
+  };
+  // Houses due for tonight's run: active, with tasks, and no finished or payment-uncertain run for that date.
+  async function housesDueForRun(forecastDate: string): Promise<House[]> {
+    const rows = await query(`SELECT h.id,h.operator_id,h.town,h.threshold_c,h.margin_c,h.lead_hours,
+      (SELECT jsonb_agg(jsonb_build_object('label',t.label,'deadlineLocal',to_char(t.deadline_local,'HH24:MI'),'position',t.position,'metadata',t.metadata) ORDER BY t.position) FROM tasks t WHERE t.house_id=h.id) AS tasks
+      FROM houses h WHERE h.active AND EXISTS (SELECT 1 FROM tasks t WHERE t.house_id=h.id)
+      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.house_id=h.id AND r.forecast_date=$1::date AND (r.status='complete' OR r.failure_reason='payment_unconfirmed'))
+      ORDER BY h.created_at,h.id`,[forecastDate]);
+    return rows.map(h => ({id:String(h.id),operatorId:String(h.operator_id),town:String(h.town),thresholdC:Number(h.threshold_c),marginC:Number(h.margin_c),leadHours:Number(h.lead_hours),tasks:h.tasks as House["tasks"]}));
+  }
+  // Run history for the operator's house page, newest first.
+  async function houseRuns(houseId: string, limit = 30) {
+    return await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.started_at,r.status,r.result,r.show_tasks,r.cost_usdc,r.failure_reason,c.token AS card_token,g.verdict,g.observed_max_c,g.obs_kind
+      FROM runs r LEFT JOIN cards c ON c.run_id=r.id LEFT JOIN grades g ON g.run_id=r.id WHERE r.house_id=$1 ORDER BY r.started_at DESC LIMIT $2`,[houseId,limit]);
+  }
+  // Public record: every graded forecast error, no house or operator data.
+  async function gradedErrors() {
+    const rows = await query(`SELECT g.provider_errors,g.verdict,g.obs_kind FROM grades g`);
+    return rows.flatMap(r => (r.provider_errors as import("../core/grade").ProviderError[]).map(e => ({...e,obsKind:String(r.obs_kind)})));
+  }
+  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken };
+}

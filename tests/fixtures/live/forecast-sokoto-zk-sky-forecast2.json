@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "body": {
+    "miner_id": "73156",
+    "miner_name": "SkyWire Source Window Forecast",
+    "endpoint": "/forecast",
+    "result": {
+      "location": "Sokoto",
+      "when": "over the next 30 hours",
+      "temp_max_c": 34.8,
+      "temp_min_c": 21.2,
+      "precipitation_probability_pct": null,
+      "condition": "mainly clear, clear, partly cloudy"
+    },
+    "result_shape": "intent",
+    "format_version": 4,
+    "field_status": {
+      "location": "ok",
+      "when": "ok",
+      "temp_max_c": "ok",
+      "temp_min_c": "ok",
+      "precipitation_probability_pct": "missing",
+      "condition": "ok"
+    },
+    "input": {
+      "location": "Sokoto, Nigeria",
+      "window_hours": 30
+    },
+    "input_schema_version": 4,
+    "cost_usd": 0.01,
+    "duration_ms": 3401,
+    "timestamp": "2026-11-18T13:03:16.387935017Z",
+    "reasoning": "Intent: miner zk-sky-forecast2 given by the caller\nMiner: input schema v4 mapped in code to GET /forecast",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "intent_version": 1,
+    "signal_hash": "0x1d30bc4fac83228bbc31ccb60a7f04cb0a98a957357bc6ac0d5b8cff075da113"
+  },
+  "receipt": {
+    "receipt_hash": "0x449a374e5a32ef07959aa9be464646269eceafe53dca4d64e4139195b3cb7ba4",
+    "rail": "escrow",
+    "payer": "0x9b0146580f155da9043f6be01121b48ad37df85e",
+    "miner": "6046",
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 10,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1795006998
+  },
+  "requestBody": {
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "params": {
+      "location": "Sokoto, Nigeria",
+      "window_hours": 30
+    }
+  },
+  "minerId": "73156",
+  "rail": "escrow",
+  "family": "met-norway-gfs",
+  "at": "2026-11-18T13:03:18.288Z"
+}
