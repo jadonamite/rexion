@@ -1,0 +1,25 @@
+:root {
+  --font-ui: var(--font-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --stage-dark: #14110e;
+  --stage-light: #ece5da;
+  --stage-ink: #1b1712;
+  --stage-ink-secondary: #4d443a;
+  --stage-on-dark: #f3ede4;
+  --stage-on-dark-secondary: #cfc6ba;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--stage-dark);
+  color: var(--stage-on-dark);
+  font-family: var(--font-ui);
+  font-size: var(--type-body);
+  line-height: var(--leading-prose);
+}
+a { color: inherit; }
+:focus-visible { outline: var(--focus-width) solid currentColor; outline-offset: var(--focus-offset); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

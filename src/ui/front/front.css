@@ -1,0 +1,169 @@
+/* Pill theme for Rexion. */
+html:root {
+  --pill-bg: #f1f1f1; --pill-fg: #141414;
+  --pill-accent: #e8735f; --pill-accent-fg: #141414;
+  --pill-chip-bg: #e8735f; --pill-chip-fg: #141414;
+  --pill-glow: rgb(232 115 95 / 0.45); --pill-line: rgb(20 20 20 / 0.16);
+  --pill-font: var(--font-sans), system-ui, sans-serif;
+  --page: #f4f3f0; --muted: rgb(20 20 20 / 0.5); --hair: rgb(20 20 20 / 0.12);
+}
+
+.stage-placeholder { height: 100lvh; background: #0b0b0b; }
+.stage { position: relative; height: 100vh; height: 100lvh; overflow: hidden; background: var(--brand-ink); color: var(--brand-ground); }
+.cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.display { margin: 0; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 108; line-height: 0.86; letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap; }
+.label { margin: 0; font-size: var(--type-footnote-1); font-weight: var(--weight-emphasis); letter-spacing: 0.16em; text-transform: uppercase; }
+.tag { margin: 0; font-size: var(--type-footnote-1); color: var(--muted); }
+
+/* Layers, back to front. */
+.cv { pointer-events: none; }
+.hero-ground { z-index: 0; }
+.film-cv { z-index: 1; }
+.shade { z-index: 2; }
+.hero-word { z-index: 3; }
+.scene { z-index: 4; }
+.hero-ui { z-index: 6; }
+.light { z-index: 7; }
+.egg-cv { z-index: 8; }
+
+/* Hero: dark studio, one soft key light from above. */
+.hero-ground {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(46% 62% at 50% -6%, rgb(255 238 220 / 0.16), rgb(255 238 220 / 0) 72%),
+    radial-gradient(70% 30% at 50% 84%, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 70%),
+    #0b0b0b;
+}
+/* REXION in outline only, fitted edge to edge. */
+.hero-word span { display: inline-block; }
+.hero-word {
+  position: absolute; left: 0; right: 0; top: 23vh; margin: 0; text-align: center;
+  font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 125;
+  line-height: 0.8; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px rgb(241 241 241 / 0.82);
+}
+.hero-ui { position: absolute; inset: 0; pointer-events: none; }
+.hero-ui > * { pointer-events: auto; }
+.hero-q {
+  position: absolute; left: var(--space-8); bottom: var(--space-8); max-width: 13ch; margin: 0;
+  font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 108;
+  font-size: clamp(1.75rem, 2.7vw, 2.75rem); line-height: 1; letter-spacing: -0.02em;
+}
+.spec { position: absolute; right: var(--space-8); bottom: var(--space-8); margin: 0; display: grid; gap: var(--space-3); text-align: right; }
+.spec div { display: grid; gap: 2px; }
+.spec dt { font-size: var(--type-footnote-2); color: rgb(241 241 241 / 0.5); }
+.spec dd { margin: 0; font-size: var(--type-caption-2); font-weight: var(--weight-emphasis); color: rgb(241 241 241 / 0.92); }
+/* One frosted dock, bottom centre. */
+.dock {
+  position: absolute; left: 50%; bottom: var(--space-8); translate: -50% 0;
+  display: flex; align-items: center; gap: var(--space-4); padding: 6px 6px 6px var(--space-5); border-radius: 9999px;
+  background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 12px 40px -12px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+}
+.dock > span { font-size: var(--type-caption-2); color: rgb(241 241 241 / 0.78); white-space: nowrap; }
+
+/* Scenes over the film: one big word, one line, one small piece of real Rexion. */
+.shade { position: absolute; inset: 0; visibility: hidden; background: linear-gradient(to right, rgb(8 6 4 / 0.62), rgb(8 6 4 / 0.18) 48%, rgb(8 6 4 / 0) 70%), linear-gradient(to top, rgb(8 6 4 / 0.45), rgb(8 6 4 / 0) 35%); }
+.scene { position: absolute; left: var(--space-8); top: 0; bottom: 0; width: min(34rem, 44vw); display: flex; flex-direction: column; padding: 7rem 0 var(--space-8); color: var(--brand-ground); }
+.scene-word { margin: 0; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 112; font-size: clamp(3rem, 7.2vw, 7.5rem); line-height: 0.88; letter-spacing: -0.035em; text-transform: uppercase; }
+.s-hot .scene-word { color: var(--brand-egg); }
+.scene-line { margin: var(--space-4) 0 0; max-width: 26ch; font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.35; font-weight: var(--weight-emphasis); }
+.scene-ui { margin: auto 0 0; padding: 0; max-width: 24rem; font-size: var(--type-body); }
+.forecast div, .jobs-list li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid rgb(241 241 241 / 0.28); }
+.forecast div:last-child, .jobs-list li:last-child { border-bottom: 1px solid rgb(241 241 241 / 0.28); }
+.forecast div:first-child dt { font-weight: var(--weight-emphasis); }
+.forecast dt { color: rgb(241 241 241 / 0.78); }
+.forecast dd { margin: 0; font-weight: var(--weight-emphasis); font-variant-numeric: tabular-nums; }
+.jobs-list { list-style: none; }
+.jobs-list li { grid-template-columns: 4rem 1fr; }
+.jobs-list time { color: var(--brand-egg); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* The heat limit as a split bar: fine on the left, too hot on the right, drag the line between. */
+.hs { display: grid; gap: 12px; max-width: 30rem; }
+.hs-bar { display: flex; align-items: stretch; height: 56px; cursor: ew-resize; touch-action: none; user-select: none; }
+.hs-seg { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 10px; overflow: hidden; white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; transition: flex-basis 120ms linear; }
+.hs-fine { background: rgb(38 37 36 / 0.92); color: rgb(241 241 241 / 0.6); }
+.hs-fine .hs-val { color: var(--brand-ground); font-weight: 600; }
+.hs-hot { justify-content: flex-end; background: rgb(74 33 22 / 0.94); color: rgb(232 115 95 / 0.8); }
+.hs-hot .hs-val { color: var(--brand-egg); font-weight: 700; }
+.hs-handle { flex: none; width: 20px; display: grid; place-items: center; outline: none; cursor: ew-resize; }
+.hs-handle span { width: 4px; height: 44px; box-shadow: 0 0 12px rgb(0 0 0 / 0.5); border-radius: 2px; background: var(--brand-ground); box-shadow: 0 0 0 0 rgb(241 241 241 / 0); transition: box-shadow 200ms ease, height 200ms ease; }
+.hs-handle:hover span, .hs-bar:active .hs-handle span { height: 56px; }
+.hs-handle:focus-visible span { box-shadow: 0 0 0 4px rgb(241 241 241 / 0.3); }
+.hs-out { margin: 0; font-size: var(--type-body); line-height: 1.45; color: var(--brand-ground); }
+.hs-help { margin: 0; font-size: var(--type-footnote-1); color: rgb(241 241 241 / 0.55); }
+
+/* The light page rises to the egg's middle, so the egg sits across the line. */
+.light { position: absolute; left: 0; right: 0; bottom: 0; top: var(--egg-line, 57.5%); background: var(--page); color: var(--brand-ink); --pill-bg: #141414; --pill-fg: #f1f1f1; }
+.light-body { padding: calc(var(--egg-half, 9rem) + var(--space-6)) var(--space-8) var(--space-8); display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
+.light-text { margin: 0; max-width: 34ch; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 100; font-size: clamp(1.4rem, 2.3vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; }
+.light-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4); }
+.light-cta > span { font-size: var(--type-caption-2); color: var(--muted); }
+.light-still { position: relative; top: auto; min-height: 60vh; display: grid; align-content: center; }
+.light-still .light-body { padding-top: var(--space-16); }
+
+/* Facts: a plain two-column table. */
+.facts { background: var(--page); color: var(--brand-ink); padding: var(--space-16) var(--space-8); display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: var(--space-8); }
+.facts h2 { margin: 0; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 100; font-size: clamp(1.6rem, 2.6vw, 2.4rem); letter-spacing: -0.02em; }
+.facts dl { margin: 0; }
+.facts div { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-6); padding: var(--space-4) 0; border-top: 1px solid var(--hair); }
+.facts div:last-child { border-bottom: 1px solid var(--hair); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: var(--weight-emphasis); }
+
+/* Top bar. */
+.site-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: var(--layer-navigation);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: var(--space-4) var(--space-8); pointer-events: none;
+  color: var(--brand-ground); transition: color var(--motion-state) var(--ease-arrive);
+}
+.site-nav > * { pointer-events: auto; }
+.site-nav[data-tone="dark"] { color: var(--brand-ink); --pill-bg: #141414; --pill-fg: #f1f1f1; }
+.nav-brand { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target-min); color: inherit; text-decoration: none; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 108; font-size: var(--type-headline); letter-spacing: 0.04em; text-transform: uppercase; }
+.nav-brand svg { width: 2rem; height: 2rem; }
+.nav-x { fill: currentColor; }
+.nav-egg { fill: var(--brand-egg); }
+
+/* Tall screens */
+@media (max-aspect-ratio: 9/10) {
+  .hero-word { top: 30vh; -webkit-text-stroke-width: 1px; }
+  .hero-q { left: var(--space-4); right: var(--space-4); bottom: 6.5rem; max-width: none; font-size: clamp(1.6rem, 7.4vw, 2.25rem); }
+  .spec { display: none; }
+  .dock { left: var(--space-4); right: var(--space-4); translate: none; bottom: var(--space-5); justify-content: space-between; }
+  .dock > span { white-space: normal; line-height: 1.25; max-width: 8.5rem; }
+  .site-nav { padding: var(--space-3) var(--space-4); }
+  .site-nav .pill { padding-left: 16px; }
+  .shade { background: linear-gradient(to bottom, rgb(8 6 4 / 0.62), rgb(8 6 4 / 0.1) 42%, rgb(8 6 4 / 0) 55%, rgb(8 6 4 / 0.6)); }
+  .scene { left: var(--space-4); right: var(--space-4); width: auto; padding: 5.25rem 0 var(--space-5); }
+  .scene-word { font-size: clamp(2.5rem, 13vw, 4rem); }
+  .scene-line { font-size: 1.05rem; }
+  .scene-ui { max-width: none; }
+  .light-body { padding-left: var(--space-4); padding-right: var(--space-4); gap: var(--space-4); }
+  .light-text { font-size: clamp(1.2rem, 5.4vw, 1.5rem); }
+  .facts { grid-template-columns: 1fr; padding: var(--space-12) var(--space-4); gap: var(--space-5); }
+  .facts div { grid-template-columns: 1fr 1.4fr; gap: var(--space-4); }
+}
+
+/* Reduced motion: stills, no scrubbing. */
+.still-film .still { position: relative; min-height: 100vh; display: grid; align-content: end; overflow: hidden; background: var(--brand-ink); color: var(--brand-ground); padding: var(--space-8); }
+.still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(8 6 4 / 0.75), rgb(8 6 4 / 0) 55%); }
+.still > :not(img) { position: relative; z-index: 1; }
+.still-copy { display: grid; gap: var(--space-4); justify-items: start; }
+.still-copy p { margin: 0; }
+.still .scene-word { color: var(--brand-ground); }
+.step-still { margin: 0; max-width: 30rem; display: grid; gap: var(--space-2); font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.3; font-weight: var(--weight-emphasis); }
+.step-still span { font-size: var(--type-footnote-1); color: var(--brand-egg); }
+.jobs-still { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-5); display: grid; gap: var(--space-2); max-width: 26rem; background: #fbfaf7; color: var(--brand-ink); border: 4px solid #1b1b1b; border-radius: 6px; }
+.jobs-still li { display: grid; grid-template-columns: 4.25rem 1fr; gap: var(--space-3); }
+.jobs-still time { color: var(--brand-egg); font-weight: 900; }
+
+/* Preloader: the mark builds, then the egg grows and opens onto the page. */
+.preloader { position: fixed; inset: 0; z-index: calc(var(--layer-overlay) + 1); }
+.preloader svg { display: block; }
+.pl-ground { fill: var(--brand-ground); }
+.pl-x { fill: var(--brand-ink); }
+.pl-egg { fill: var(--brand-egg); }

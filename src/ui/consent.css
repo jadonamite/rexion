@@ -1,0 +1,23 @@
+/* Cookie notice: a small ink panel in Rexion's colours, bottom left, buttons from the pill kit. */
+.consent {
+  position: fixed; z-index: var(--layer-overlay);
+  right: max(var(--space-4), env(safe-area-inset-right)); bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  max-width: 22rem; margin-left: var(--space-4);
+  display: grid; gap: var(--space-3); padding: var(--space-4);
+  background: rgb(20 20 20 / 0.92); color: var(--brand-ground);
+  border: 1px solid rgb(255 255 255 / 0.12); border-radius: 18px;
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  font-size: var(--type-caption-2); line-height: 1.45;
+  --pill-bg: #f1f1f1; --pill-fg: #141414; --pill-accent: #e8735f; --pill-accent-fg: #141414; --pill-chip-bg: #e8735f; --pill-chip-fg: #141414; --pill-glow: rgb(232 115 95 / 0.4); --pill-line: rgb(255 255 255 / 0.28);
+}
+.consent p { margin: 0; color: rgb(241 241 241 / 0.82); }
+.consent a { color: var(--brand-ground); text-underline-offset: 3px; }
+.consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.consent .pill { --pill-accent: #ffffff; --pill-accent-fg: #141414; --pill-glow: rgb(255 255 255 / 0.25); }
+.consent-link { min-height: var(--target-min); padding: 0 var(--space-3); border: 0; background: none; color: rgb(241 241 241 / 0.72); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; transition: color var(--motion-feedback) ease; }
+.consent-link:hover { color: var(--brand-ground); }
+.consent-link:focus-visible { outline: var(--focus-width) solid var(--brand-ground); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 480px) {
+  .consent { right: max(var(--space-3), env(safe-area-inset-right)); left: max(var(--space-3), env(safe-area-inset-left)); max-width: none; margin-left: 0; padding: var(--space-3); }
+}

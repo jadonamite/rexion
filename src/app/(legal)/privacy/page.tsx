@@ -1,0 +1,29 @@
+export const metadata = { title: "Privacy · Rexion" };
+
+export default function Privacy() {
+  return (
+    <article>
+      <h1>Privacy policy</h1>
+      <p className="updated">Last updated 30 November 2026</p>
+      <h2>Who is responsible</h2>
+      <p>Namite Studio, a remote studio, runs Rexion and is responsible for the data described here.</p>
+      <h2>What we keep</h2>
+      <ul>
+        <li>House settings: the house name, the town, your temperature threshold and margin, and your tasks and times.</li>
+        <li>Each run: the two forecasts bought, the result, and the payment receipts.</li>
+        <li>The link to each job card, so a worker can open it.</li>
+        <li>The day after each forecast: the temperature the town actually reached, bought from a weather record, and whether the warning was right.</li>
+        <li>When a house is created: a scrambled code made from your network address, so one visitor cannot create houses without limit. The address itself is not stored, and the code is deleted after 48 hours.</li>
+      </ul>
+      <p>We do not ask for your exact farm location. Forecasts are bought for the centre of the town you choose.</p>
+      <h2>Who sees it</h2>
+      <p>Forecast providers receive the town and the date, never your name or house details. Payments are recorded on a public blockchain, which shows the amount and the paying wallet. Anyone holding a job card link can open that card, so share it only with your workers. The public record of how often each forecast provider was right shows only towns, dates and temperatures, never a house or its owner.</p>
+      <h2>What we do not do</h2>
+      <p>No advertising, no tracking cookies, no session recording, and no sale of data.</p>
+      <h2>How long we keep it</h2>
+      <p>House settings stay until you delete the house. Run records stay with the house so you can look back at past warnings.</p>
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct or delete your data. Depending on where you live, you may also complain to your data protection authority.</p>
+    </article>
+  );
+}

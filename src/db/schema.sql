@@ -65,6 +65,13 @@ CREATE INDEX purchases_observation ON purchases(kind, town, target_date) WHERE k
 CREATE TABLE cards (
   token text PRIMARY KEY CHECK (length(token) >= 32), run_id uuid NOT NULL UNIQUE REFERENCES runs(id), created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Jobs a worker has ticked on a card, one row per done job.
+CREATE TABLE card_task_done (
+  card_token text NOT NULL REFERENCES cards(token) ON DELETE CASCADE,
+  position integer NOT NULL CHECK (position BETWEEN 0 AND 19),
+  done_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (card_token, position)
+);
 CREATE TABLE grades (
   run_id uuid PRIMARY KEY REFERENCES runs(id), observation_purchase_id uuid NOT NULL REFERENCES purchases(id),
   observed_max_c double precision NOT NULL, obs_kind text NOT NULL CHECK (obs_kind IN ('station','reanalysis')),

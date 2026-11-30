@@ -1,8 +1,8 @@
 # Rexion
 
-Rexion tells a poultry farm in Nigeria, the evening before, that tomorrow will be hot enough to prepare the birds for, and hands the farm's workers a job card with the farmer's own tasks and times.
+Rexion turns tomorrow's weather into tonight's work. The evening before a hot day it tells an operator that tomorrow crosses their line and hands their workers a job card with the operator's own tasks and times. It starts with poultry farms in Nigeria, where a hot spell can kill a large share of a flock.
 
-Every evening at 21:00 Lagos time it buys tomorrow's maximum temperature for the farm's town from two independently run weather models on the [Telegraph](https://telegraphprotocol.com) network, pays for each answer with a receipt, and compares both against the farmer's threshold (34 °C by default). The morning after the forecast day it buys what the temperature actually reached and grades the warning, so every forecast provider builds a public record for Nigerian towns.
+Every evening at 21:00 Lagos time it buys tomorrow's maximum temperature for the farm's town from two independently run weather models on the [Telegraph](https://telegraphprotocol.com) network, pays for each answer with a receipt, and compares both against the operator's threshold (34 °C by default for poultry). The morning after the forecast day it buys what the temperature actually reached and grades the warning, so every forecast provider builds a public record for Nigerian towns.
 
 ## How it works
 

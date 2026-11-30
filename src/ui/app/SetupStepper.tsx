@@ -1,0 +1,183 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import { ClockIcon, FanIcon, HouseIcon, MapPinIcon, ThermometerIcon, WarehouseIcon } from "@phosphor-icons/react/dist/ssr";
+import { PillButton } from "../kit/PillButton";
+import { SelectMenu } from "../kit/SelectMenu";
+import { TimeWheel } from "../kit/TimeWheel";
+import { EggChip } from "../front/EggChip";
+import { TOWNS, townById } from "../../core/towns";
+import { taskDefaults, type Housing } from "../../core/defaults";
+import { Glyph, jobIcon } from "./Glyph";
+import { Modal } from "./Modal";
+
+export type HouseInput = {
+  town: string; houseType: Housing; thresholdC: number; leadHours: number;
+  capRunUsdc?: string; capDayUsdc?: string;
+  tasks: { label: string; deadlineLocal: string; templateId?: string; equipmentConfirmed?: boolean }[];
+};
+type Job = { key: string; templateId?: string; label: string; time: string; on: boolean; custom: boolean };
+
+const HOUSING: { value: Housing; label: string; hint: string; icon: typeof HouseIcon }[] = [
+  { value: "open_sided", label: "Open-sided", hint: "Curtains or mesh walls", icon: HouseIcon },
+  { value: "controlled", label: "Closed", hint: "Fans or cooling", icon: FanIcon },
+  { value: "other", label: "Something else", hint: "", icon: WarehouseIcon },
+];
+const TOWN_OPTIONS = TOWNS.map((t) => ({ value: t.id, label: t.name, hint: t.state, icon: <Glyph icon={MapPinIcon} /> }));
+// Short names for the starting jobs; the full wording is what gets saved.
+const SHORT: Record<string, string> = { water: "Drinking water", ventilation: "Ventilation and fans", misting: "Misting check", "feeding-plan": "Feeding plan" };
+// Defaults the farmer never has to think about: how far apart the two forecasts may be,
+// and how much test USDC one check and one day may spend.
+const MARGIN_C = 3, CAP_RUN = "20000", CAP_DAY = "40000";
+const STEPS = ["house", "warning", "jobs"] as const;
+type Step = (typeof STEPS)[number];
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function jobsFor(housing: Housing, misting: boolean, prev: Job[]): Job[] {
+  const base = taskDefaults({ timingMode: "farmer", housing, hasMistingEquipment: misting });
+  const kept = new Map(prev.filter((j) => j.templateId).map((j) => [j.templateId!, j]));
+  return [...base.map((t): Job => kept.get(t.id) ?? { key: t.id, templateId: t.id, label: t.label, time: "", on: t.selected, custom: false }), ...prev.filter((j) => j.custom)];
+}
+const nameOf = (j: Job) => (j.custom ? j.label : SHORT[j.templateId ?? ""] ?? j.label);
+
+// Setting up a house in three short steps; times are picked in a modal.
+export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: HouseInput; submitLabel: string; onSubmit: (body: Record<string, unknown>) => Promise<string | null> }) {
+  const hadMisting = Boolean(initial?.tasks.some((t) => t.templateId === "misting"));
+  const [step, setStep] = useState<Step>("house");
+  const [town, setTown] = useState(initial?.town ?? "");
+  const [housing, setHousing] = useState<Housing>(initial?.houseType ?? "open_sided");
+  const [limit, setLimit] = useState(initial?.thresholdC ?? 34);
+  const [notice, setNotice] = useState(initial?.leadHours ?? 8);
+  const [misting, setMisting] = useState(hadMisting);
+  const [jobs, setJobs] = useState<Job[]>(() => {
+    const start = jobsFor(initial?.houseType ?? "open_sided", hadMisting, []);
+    if (!initial) return start;
+    const byTemplate = new Map(initial.tasks.filter((t) => t.templateId).map((t) => [t.templateId!, t]));
+    const merged = start.map((j) => { const t = j.templateId ? byTemplate.get(j.templateId) : undefined; return t ? { ...j, label: t.label, time: t.deadlineLocal, on: true } : { ...j, on: false }; });
+    return [...merged, ...initial.tasks.filter((t) => !t.templateId).map((t, i): Job => ({ key: `c${i}`, label: t.label, time: t.deadlineLocal, on: true, custom: true }))];
+  });
+  const [editing, setEditing] = useState<{ key: string | null; label: string; time: string } | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // Rexion checks at 21:00; a job must leave at least `notice` hours, so hours before this one are blocked.
+  const earliest = Math.max(0, notice - 3);
+  const blockedHour = (h: number) => h < earliest && h < 21;
+  const chosen = jobs.filter((j) => j.on);
+  const i = STEPS.indexOf(step);
+  const valid: Record<Step, boolean> = {
+    house: Boolean(town), warning: true,
+    jobs: chosen.length > 0 && chosen.every((j) => j.time && !blockedHour(Number(j.time.slice(0, 2)))) && checked,
+  };
+  const go = (d: number) => { setError(null); setStep(STEPS[Math.min(STEPS.length - 1, Math.max(0, i + d))]); };
+  const update = (key: string, patch: Partial<Job>) => setJobs((js) => js.map((j) => (j.key === key ? { ...j, ...patch } : j)));
+
+  function openTime(j: Job | null) {
+    const fallback = `${pad(Math.max(earliest, 6))}:00`;
+    setEditing(j ? { key: j.key, label: nameOf(j), time: j.time || fallback } : { key: null, label: "", time: fallback });
+  }
+  function saveTime() {
+    if (!editing) return;
+    if (editing.key) update(editing.key, { time: editing.time, on: true });
+    else if (editing.label.trim()) setJobs((js) => [...js, { key: `c${Date.now()}`, label: editing.label.trim(), time: editing.time, on: true, custom: true }]);
+    setEditing(null);
+  }
+
+  async function save() {
+    setError(null); setBusy(true);
+    const message = await onSubmit({
+      town, houseType: housing, thresholdC: limit, marginC: MARGIN_C, leadHours: notice,
+      capRunUsdc: initial?.capRunUsdc ?? CAP_RUN, capDayUsdc: initial?.capDayUsdc ?? CAP_DAY, confirmed: true,
+      tasks: chosen.map((j) => ({ label: j.label.trim(), deadlineLocal: j.time, ...(j.templateId ? { templateId: j.templateId } : {}), ...(j.templateId === "misting" ? { equipmentConfirmed: true } : {}) })),
+    });
+    setBusy(false);
+    if (message) setError(message);
+  }
+
+  const head = (title: string, sub?: ReactNode) => (
+    <div className="ap-head"><h1 className="ap-title">{title}</h1>{sub && <p className="ap-sub">{sub}</p>}</div>
+  );
+
+  return (
+    <div className="st">
+      <div className="st-progress" aria-label={`Step ${i + 1} of ${STEPS.length}`}>
+        {STEPS.map((s, n) => <span key={s} className={n <= i ? "is-on" : ""} />)}
+      </div>
+
+      <div className="st-body" key={step}>
+        {step === "house" && (<>
+          {head("Your house", "Where it is, and what kind it is")}
+          <SelectMenu label="Town" value={town} placeholder="Choose your town" options={TOWN_OPTIONS} onChange={setTown} />
+          <div className="st-choices" role="radiogroup" aria-label="House">
+            {HOUSING.map((h) => (
+              <button key={h.value} type="button" role="radio" aria-checked={housing === h.value} className="st-choice"
+                onClick={() => { setHousing(h.value); setJobs((js) => jobsFor(h.value, misting, js)); }}>
+                <Glyph icon={h.icon} /><span className="ap-row-t">{h.label}{h.hint && <span className="ap-row-s">{h.hint}</span>}</span><span className="st-dot" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </>)}
+
+        {step === "warning" && (<>
+          {head("When to warn you", "Rexion checks tomorrow’s weather at 9 pm")}
+          <div className="st-set">
+            <div className="st-line" role="group" aria-label="Heat limit">
+              <Glyph icon={ThermometerIcon} />
+              <span className="ap-row-t">Too hot from</span>
+              <button type="button" className="ap-step" aria-label="Lower by one degree" onClick={() => setLimit((v) => Math.max(25, v - 1))}>−</button>
+              <output aria-live="polite">{limit}&nbsp;°C</output>
+              <button type="button" className="ap-step" aria-label="Raise by one degree" onClick={() => setLimit((v) => Math.min(45, v + 1))}>+</button>
+            </div>
+            <div className="st-line" role="group" aria-label="Hours of notice">
+              <Glyph icon={ClockIcon} />
+              <span className="ap-row-t">Workers need</span>
+              <button type="button" className="ap-step" aria-label="One hour less" onClick={() => setNotice((v) => Math.max(3, v - 1))}>−</button>
+              <output aria-live="polite">{notice}&nbsp;hours</output>
+              <button type="button" className="ap-step" aria-label="One hour more" onClick={() => setNotice((v) => Math.min(12, v + 1))}>+</button>
+            </div>
+          </div>
+          <p className="ap-hint st-center">So the first job can be at {pad(earliest)}:00</p>
+        </>)}
+
+        {step === "jobs" && (<>
+          {head("Jobs before a hot day", "Tap a time to set it")}
+          <ul className="ap-rows">
+            {jobs.map((j) => (
+              <li className={`ap-row st-job${j.on ? "" : " is-off"}`} key={j.key}>
+                <label className="ap-boxwrap"><input className="ap-box" type="checkbox" checked={j.on} onChange={(e) => update(j.key, { on: e.target.checked })} aria-label={`Use: ${nameOf(j)}`} /></label>
+                <Glyph icon={jobIcon(j.custom ? null : j.templateId)} />
+                <span className="ap-row-t">{nameOf(j)}</span>
+                <button type="button" className="st-time" onClick={() => openTime(j)} disabled={!j.on}>{j.time || "Set time"}<ClockIcon weight="fill" size={14} aria-hidden="true" /></button>
+              </li>
+            ))}
+          </ul>
+          <div className="ap-more">
+            <label className="ap-check"><input className="ap-box" type="checkbox" checked={misting} onChange={(e) => { setMisting(e.target.checked); setJobs((js) => jobsFor(housing, e.target.checked, js)); }} />I have misting</label>
+            <button type="button" className="ap-link" onClick={() => openTime(null)}>Add your own job</button>
+          </div>
+          <label className="ap-check"><input className="ap-box" type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />I&rsquo;ve checked these jobs and times</label>
+        </>)}
+
+      </div>
+
+      <div className="st-nav">
+        {error && <p className="ap-error" role="alert">{error}</p>}
+        {step === "jobs"
+          ? <PillButton className="ap-wide" onClick={save} disabled={!valid.jobs || busy} mark={<EggChip />}>{busy ? "Saving…" : submitLabel}</PillButton>
+          : <PillButton className="ap-wide" onClick={() => go(1)} disabled={!valid[step]} mark={<EggChip />}>Next</PillButton>}
+        {i > 0 && <button type="button" className="ap-link" onClick={() => go(-1)}>Back</button>}
+      </div>
+
+      <Modal open={editing !== null} title={editing?.key ? editing.label : "Your own job"} onClose={() => setEditing(null)}>
+        {editing && (<>
+          {!editing.key && <input className="ap-input" placeholder="What needs doing" value={editing.label} onChange={(e) => setEditing({ ...editing, label: e.target.value })} aria-label="Job name" autoFocus />}
+          <TimeWheel value={editing.time} onChange={(t) => setEditing({ ...editing, time: t })} blockedHour={blockedHour} />
+          <div className="ap-actions">
+            <PillButton className="ap-wide" onClick={saveTime} disabled={!editing.key && !editing.label.trim()} mark={<EggChip />}>Done</PillButton>
+            <button type="button" className="ap-link" onClick={() => setEditing(null)}>Cancel</button>
+          </div>
+        </>)}
+      </Modal>
+    </div>
+  );
+}

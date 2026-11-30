@@ -1,0 +1,24 @@
+/* Footer: closing question and button, tagline with legal icons, then the wordmark edge to edge. */
+.site-footer {
+  --pill-bg: #141414; --pill-fg: #f1f1f1;
+  position: relative; overflow: hidden;
+  background: var(--page, var(--brand-ground)); color: var(--brand-ink);
+  padding: 0 max(var(--space-8), env(safe-area-inset-left)) max(var(--space-6), env(safe-area-inset-bottom));
+}
+.footer-close { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-6); padding: var(--space-16) 0 var(--space-12); }
+.footer-question { margin: 0; max-width: 18ch; font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 108; font-size: clamp(2rem, 4.4vw, 4.25rem); line-height: 0.98; letter-spacing: -0.025em; }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-4); padding: var(--space-6) 0; border-top: 1px solid rgb(20 20 20 / 0.14); }
+.footer-row nav { display: flex; gap: var(--space-1); }
+.footer-icon { display: inline-grid; place-items: center; min-width: var(--target-min); min-height: var(--target-min); color: rgb(20 20 20 / 0.72); border-radius: 9999px; transition: color var(--motion-feedback) ease, background-color var(--motion-feedback) ease; }
+.footer-icon:hover { color: var(--brand-ink); background: rgb(20 20 20 / 0.06); }
+.footer-icon:focus-visible { outline: var(--focus-width) solid var(--brand-egg); outline-offset: 2px; }
+.footer-mark { position: relative; margin-top: var(--space-8); line-height: 0.74; }
+.footer-word span { display: inline-block; padding-right: 0.06em; }
+.footer-word {
+  margin: 0; display: block; width: calc(100% - 5.4vw); font-family: var(--font-display), "Arial Black", sans-serif; font-weight: 900; font-variation-settings: "wdth" 125;
+  letter-spacing: -0.045em; text-transform: uppercase; white-space: nowrap;
+  background: linear-gradient(to bottom, #141414 8%, #c9c9c9 96%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.footer-egg { position: absolute; right: 0.4vw; bottom: 0.5vw; width: 4.4vw; height: auto; fill: var(--brand-egg); }
+.footer-legal { margin: var(--space-4) 0 0; font-size: var(--type-footnote-1); color: rgb(20 20 20 / 0.6); }
+.site-footer[data-landing="false"] { padding-top: 0; }

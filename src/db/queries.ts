@@ -106,12 +106,23 @@ export function makeDatabase(url: string) {
     return { ...rows[0], purchases, reservations } as Record<string, unknown> & { purchases: Record<string,unknown>[]; reservations: Record<string,unknown>[] };
   }
   async function cardForToken(token: string) {
-    const rows = await query(`SELECT r.id,r.forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
+    const rows = await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
     if (!rows.length) return null;
-    const purchases = await query(`SELECT miner_slug,family,model,model_issued_at,temp_max_c,usable,reason,cost_usdc,signal_hash,approximate FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[rows[0].id]);
+    const purchases = await query(`SELECT miner_slug,family,model,model_issued_at,temp_max_c,usable,reason,cost_usdc,signal_hash,approximate,receipt_json->>'receipt_hash' AS receipt_hash FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[rows[0].id]);
     // The public capability grants the preparation card, without the operator capability or identity.
     const snapshot = rows[0].house_snapshot as House;
-    return { id:rows[0].id,forecastDate:rows[0].forecast_date,status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases };
+    const done = await query(`SELECT position FROM card_task_done WHERE card_token=$1 ORDER BY position`,[token]);
+    return { id:rows[0].id,forecastDate:String(rows[0].forecast_date),status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,thresholdC:snapshot.thresholdC,marginC:snapshot.marginC,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases,done:done.map(r => Number(r.position)) };
+  }
+  // Ticks or unticks one job on a card. False when the card does not exist or has no job at that position.
+  async function setTaskDone(token: string, position: number, done: boolean): Promise<boolean> {
+    const rows = await query(`SELECT r.house_snapshot FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1 AND r.show_tasks`,[token]);
+    if (!rows.length) return false;
+    const tasks = (rows[0].house_snapshot as House).tasks;
+    if (!tasks.some(t => t.position === position)) return false;
+    if (done) await query(`INSERT INTO card_task_done(card_token,position) VALUES($1,$2) ON CONFLICT DO NOTHING`,[token,position]);
+    else await query(`DELETE FROM card_task_done WHERE card_token=$1 AND position=$2`,[token,position]);
+    return true;
   }
   const gradeStore: GradeStore = {
     async dueRuns(today, oldest) {
@@ -163,5 +174,5 @@ export function makeDatabase(url: string) {
     const rows = await query(`SELECT g.provider_errors,g.verdict,g.obs_kind FROM grades g`);
     return rows.flatMap(r => (r.provider_errors as import("../core/grade").ProviderError[]).map(e => ({...e,obsKind:String(r.obs_kind)})));
   }
-  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken };
+  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone };
 }
