@@ -83,14 +83,14 @@ html:root {
 .hs { display: grid; gap: 12px; max-width: 30rem; }
 .hs-bar { display: flex; align-items: stretch; height: 56px; cursor: ew-resize; touch-action: none; user-select: none; }
 .hs-seg { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 10px; overflow: hidden; white-space: nowrap;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; transition: flex-basis 120ms linear; }
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
 .hs-fine { background: rgb(38 37 36 / 0.92); color: rgb(241 241 241 / 0.6); }
 .hs-fine .hs-val { color: var(--brand-ground); font-weight: 600; }
 .hs-hot { justify-content: flex-end; background: rgb(74 33 22 / 0.94); color: rgb(232 115 95 / 0.8); }
 .hs-hot .hs-val { color: var(--brand-egg); font-weight: 700; }
 .hs-handle { flex: none; width: 20px; display: grid; place-items: center; outline: none; cursor: ew-resize; }
-.hs-handle span { width: 4px; height: 44px; box-shadow: 0 0 12px rgb(0 0 0 / 0.5); border-radius: 2px; background: var(--brand-ground); box-shadow: 0 0 0 0 rgb(241 241 241 / 0); transition: box-shadow 200ms ease, height 200ms ease; }
-.hs-handle:hover span, .hs-bar:active .hs-handle span { height: 56px; }
+.hs-handle span { width: 4px; height: 44px; box-shadow: 0 0 12px rgb(0 0 0 / 0.5); border-radius: 2px; background: var(--brand-ground); transform-origin: center; transition: box-shadow 200ms ease, transform 200ms ease; }
+.hs-handle:hover span, .hs-bar:active .hs-handle span { transform: scaleY(1.27); }
 .hs-handle:focus-visible span { box-shadow: 0 0 0 4px rgb(241 241 241 / 0.3); }
 .hs-out { margin: 0; font-size: var(--type-body); line-height: 1.45; color: var(--brand-ground); }
 .hs-help { margin: 0; font-size: var(--type-footnote-1); color: rgb(241 241 241 / 0.55); }
