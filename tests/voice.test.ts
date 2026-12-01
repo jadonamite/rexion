@@ -30,3 +30,13 @@ test("a spoken change keeps only edits that point at a real job", async () => {
     { index: 1, remove: true, label: null, time: null, how: null },
   ].filter((j) => j.index !== null || j.label));
 });
+
+test("a town name bent by speech recognition snaps to the town after in, at or near", async () => {
+  const { snapTown } = await import("../src/core/voice");
+  expect(snapTown("My farm is Oyni Po 3 in Ilarin. It is open-sided.")).toBe("My farm is Oyni Po 3 in Ilorin. It is open-sided.");
+  expect(snapTown("we are near Abeokutta")).toBe("we are near Abeokuta");
+  expect(snapTown("Mama Maria Poultry in Ilorin")).toBe("Mama Maria Poultry in Ilorin");
+  expect(snapTown("Maria Poultry, warn me at 35 degrees")).toBe("Maria Poultry, warn me at 35 degrees");
+  expect(snapTown("fill the drinkers in the morning")).toBe("fill the drinkers in the morning");
+  expect(snapTown("my farm is in Lisbon")).toBe("my farm is in Lisbon");
+});

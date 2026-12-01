@@ -1,5 +1,5 @@
 import { groqKey } from "../../../config";
-import { cleanChange, cleanJob, cleanSetup, readChange, readCurrentFarm, readSpoken, transcribe } from "../../../core/voice";
+import { cleanChange, cleanJob, cleanSetup, readChange, readCurrentFarm, readSpoken, snapTown, transcribe } from "../../../core/voice";
 
 export const runtime = "nodejs";
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -17,9 +17,10 @@ export async function POST(request: Request) {
   if (audio.size > MAX_BYTES) return Response.json({ error: "That was too long. Keep it under a minute." }, { status: 413 });
   try {
     const key = groqKey();
-    const heard = await transcribe(audio, key);
-    if (!heard) return Response.json({ error: "Nothing was heard. Hold the button and speak a little louder." }, { status: 422 });
+    const said = await transcribe(audio, key);
+    if (!said) return Response.json({ error: "Nothing was heard. Hold the button and speak a little louder." }, { status: 422 });
     // How a job is done is kept in the farmer's own words.
+    const heard = mode === "how" ? said : snapTown(said);
     if (mode === "how") return Response.json({ heard }, { headers: { "Cache-Control": "no-store" } });
     if (mode === "change") return Response.json({ heard, change: cleanChange(await readChange(heard, current!, key), current!.jobs.length) }, { headers: { "Cache-Control": "no-store" } });
     const raw = await readSpoken(heard, mode, key);

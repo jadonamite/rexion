@@ -16,6 +16,31 @@ const int = (v: unknown, lo: number, hi: number) => {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
   return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n) : null;
 };
+// Spelling distance where swapping one vowel for another counts half, since accents bend vowels first.
+function soundDistance(a: string, b: string) {
+  const vowel = (c: string) => "aeiou".includes(c);
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const sub = a[i - 1] === b[j - 1] ? 0 : vowel(a[i - 1]) && vowel(b[j - 1]) ? 0.5 : 1;
+      row.push(Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + sub));
+    }
+    prev = row;
+  }
+  return prev[b.length];
+}
+const SNAP_TOWNS = TOWNS.filter((t) => t.name.length >= 5 && !t.name.includes(" "));
+// Speech recognition often bends a town's vowels ("Ilarin" for Ilorin). A word after "in", "at", "near", "around"
+// or "from" that is within one letter of exactly one town becomes that town, unless a town is already named.
+export function snapTown(text: string): string {
+  const lower = text.toLowerCase();
+  if (TOWNS.some((t) => new RegExp(`\\b${t.name.toLowerCase()}\\b`).test(lower))) return text;
+  return text.replace(/\b(in|at|near|around|from)(\s+)([A-Za-z]{5,})\b/gi, (said, before: string, gap: string, word: string) => {
+    const [best, next] = SNAP_TOWNS.map((t) => ({ d: soundDistance(word.toLowerCase(), t.name.toLowerCase()), name: t.name })).sort((x, y) => x.d - y.d);
+    return best.d > 0 && best.d <= 1 && next.d > best.d ? `${before}${gap}${best.name}` : said;
+  });
+}
 function town(v: unknown) {
   const s = str(v, 60)?.toLowerCase(); if (!s) return null;
   return TOWNS.find((t) => t.id === s || t.name.toLowerCase() === s)?.id ?? null;
