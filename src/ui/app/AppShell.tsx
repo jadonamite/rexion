@@ -6,10 +6,10 @@ import "../kit/select-menu.css";
 import "../kit/time-wheel.css";
 import "./app.css";
 
-// Product pages: one centred card with the logo, a small egg, then the content, and the logo strip under it.
-export function AppShell({ children }: { children: ReactNode }) {
+// One centred card with the logo, a small egg, then the content, and the logo strip under it.
+export function AppCard({ children }: { children: ReactNode }) {
   return (
-    <div className="ap">
+    <>
       <div className="ap-panel">
         <AppHeader />
         <main className="ap-main">
@@ -18,6 +18,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <AppFooter />
-    </div>
+    </>
   );
+}
+
+// Product pages that are a single card: setup and the job card.
+export function AppShell({ children }: { children: ReactNode }) {
+  return <div className="ap"><AppCard>{children}</AppCard></div>;
+}
+
+// The house pages: the content picks its own layout (a card for the PIN, the full home once open).
+export function AppFrame({ children }: { children: ReactNode }) {
+  return <div className="ap ap-frame">{children}</div>;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppShell } from "../../../ui/app/AppShell";
+import { AppFrame } from "../../../ui/app/AppShell";
 import { HouseByName } from "../../../ui/app/HouseByName";
 import { validSlug } from "../../../core/slug";
 import { databaseUrl } from "../../../config";
@@ -17,8 +17,8 @@ export default async function HouseLink({ params }: { params: Promise<{ slug: st
   const house = await makeDatabase(databaseUrl()).houseBySlug(slug).catch(() => undefined);
   if (house === null) return <Lost title="There is nothing here" line="The link may be wrong or out of date." />;
   return (
-    <AppShell>
+    <AppFrame>
       <HouseByName slug={slug} />
-    </AppShell>
+    </AppFrame>
   );
 }

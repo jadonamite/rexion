@@ -254,3 +254,102 @@ body:has(.ap) { background: var(--ap-frame); }
 .hs-script b { font-weight: 600; color: var(--ap-coral-text); }
 @keyframes hs-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hs-over, .hs-dot { animation: none; } }
+.ap-area { min-height: 88px; padding: 12px 16px; border-radius: 20px; resize: vertical; line-height: 1.45; }
+.st-how { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+/* The tug: the top card pulls left, showing the edge of the next, then settles back. */
+.jd-top.is-nudge { animation: jd-tug 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes jd-tug { 0% { transform: none; } 30% { transform: translateX(-34px) rotate(-3deg); } 55% { transform: translateX(-34px) rotate(-3deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .jd-top.is-nudge { animation: none; } }
+
+/* House home: rail, centre, and a collapsible panel of earlier checks. */
+body:has(.hm) { background: var(--ap-paper); }
+.ap-frame:has(> .hm) { padding: 0; gap: 0; background: var(--ap-paper); align-items: stretch; }
+.hm { display: grid; grid-template-columns: 248px minmax(0, 1fr); width: 100%; min-height: 100vh; min-height: 100svh; }
+.hm.has-panel { grid-template-columns: 248px minmax(0, 1fr) 340px; }
+.hm-rail { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; gap: 24px; padding: 20px 16px; background: #f4f3f0; border-right: 1px solid var(--ap-line); }
+.hm-rail .ap-bar { padding: 0 8px; }
+.hm-nav { display: grid; gap: 4px; }
+.hm-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ap-ink-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.hm-link:hover { background: rgb(0 0 0 / 0.04); color: var(--ap-ink); }
+.hm-link.is-on { background: #fff; color: var(--ap-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06); }
+.hm-farm { margin-top: auto; display: grid; gap: 2px; padding: 16px; border: 1px solid var(--ap-line); border-radius: 20px; background: #fff; }
+.hm-farm-name { margin: 0; font-size: 15px; font-weight: 600; }
+.hm-farm .ap-row-s { margin: 0; }
+.hm-farm-tools { display: flex; gap: 8px; margin-top: 10px; }
+
+.hm-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100svh;
+  background: radial-gradient(ellipse 70% 45% at 50% 108%, rgb(232 115 95 / 0.16), transparent 70%), var(--ap-paper); }
+.hm-center { flex: 1; width: 100%; max-width: 660px; margin: 0 auto; padding: 56px 24px 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.hm-egg { height: 88px; }
+.hm-title { font-size: 38px; }
+.hm-status { text-align: left; padding: 20px 24px; }
+.hm-status .ap-sub { margin: 0; }
+.hm-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.hm-act { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 152px; padding: 16px; border: 1px solid var(--ap-line); border-radius: 20px; background: #fff; color: var(--ap-ink);
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease; }
+.hm-act:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -20px rgb(40 20 10 / 0.4); }
+.hm-act:disabled { opacity: 0.5; cursor: default; transform: none; }
+.hm-act-icon { width: 44px; height: 44px; margin-bottom: auto; }
+.hm-act.is-main .hm-act-icon { background: var(--ap-coral); color: #141414; }
+.hm-act-t { margin-top: 12px; font-size: 15px; font-weight: 600; }
+.hm-act-s { font-size: 12px; line-height: 1.4; color: var(--ap-quiet); }
+.hm-bar { position: sticky; bottom: 0; z-index: 6; width: 100%; max-width: 660px; margin: 0 auto; padding: 12px 24px calc(20px + env(safe-area-inset-bottom)); }
+.hm-bar .hs { min-height: 60px; border-style: solid; background: #fff; box-shadow: 0 12px 32px -20px rgb(0 0 0 / 0.4); }
+.hm-bar .hs.is-on { background: #fdf0ed; }
+
+.hm-panel { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 12px 12px 12px 0; }
+.hm-panel[hidden] { display: none; }
+.hm-panel-head, .hm-runs, .hm-panel-foot, .hm-empty { background: #fff; }
+.hm-panel { display: flex; flex-direction: column; }
+.hm-panel > * { border-left: 1px solid var(--ap-line); border-right: 1px solid var(--ap-line); }
+.hm-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 20px; border-top: 1px solid var(--ap-line); border-radius: 24px 24px 0 0; }
+.hm-panel-title { margin: 0; font-size: 17px; font-weight: 600; }
+.hm-runs { flex: 1; overflow: auto; list-style: none; margin: 0; padding: 4px 8px; }
+.hm-empty { flex: 1; margin: 0; padding: 16px 20px; }
+.hm-run { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px; border-radius: 14px; color: inherit; text-decoration: none; }
+a.hm-run:hover { background: var(--ap-wash); }
+.hm-runs li + li { border-top: 1px solid var(--ap-line); }
+.hm-run-t { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.hm-run-day { font-size: 12px; color: var(--ap-quiet); }
+.hm-run-say { font-size: 14px; font-weight: 600; }
+.hm-run-say.is-hot { color: var(--ap-coral-text); }
+/* A tiny job card, stacked, for days that had jobs. */
+.hm-mini { flex: none; display: grid; align-content: start; gap: 5px; width: 40px; height: 52px; padding: 8px 6px; border: 1px solid var(--ap-line); border-radius: 7px; background: #fff; box-shadow: 3px 3px 0 -1px #fff, 3px 3px 0 0 var(--ap-line); transform: rotate(-4deg); }
+.hm-mini-rule { height: 1.5px; background: var(--ap-coral); }
+.hm-mini-l { height: 3px; border-radius: 2px; background: var(--ap-line); }
+.hm-mini-l.is-short { width: 60%; }
+.hm-panel-foot { padding: 12px 16px 16px; border-bottom: 1px solid var(--ap-line); border-radius: 0 0 24px 24px; }
+
+@media (max-width: 900px) {
+  .hm, .hm.has-panel { grid-template-columns: minmax(0, 1fr); }
+  .hm-rail { z-index: 5; height: auto; flex-direction: row; align-items: center; gap: 4px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--ap-line); }
+  .hm-rail .ap-bar { padding: 0; margin-right: auto; }
+  .hm-rail .ap-brand span { display: none; }
+  .hm-nav { display: flex; gap: 2px; }
+  .hm-link { width: 44px; padding: 0; justify-content: center; }
+  .hm-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hm-farm { margin: 0; padding: 0; border: 0; background: none; }
+  .hm-farm-name, .hm-farm .ap-row-s { display: none; }
+  .hm-farm-tools { margin: 0; gap: 2px; }
+  .hm-farm-tools .ap-icon { background: transparent; }
+  .hm-main { min-height: calc(100svh - 61px); }
+  .hm-center { justify-content: flex-start; padding: 24px 16px 8px; gap: 20px; }
+  .hm-egg { height: 64px; }
+  .hm-title { font-size: 30px; }
+  .hm-actions { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .hm-act { min-height: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; padding: 12px 14px; }
+  .hm-act-icon { grid-row: span 2; margin: 0; }
+  .hm-act-t { margin: 0; }
+  .hm-bar { padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .hm-panel { position: fixed; inset: 0; z-index: 30; height: auto; padding: 0; background: rgb(10 10 10 / 0.4); }
+  .hm-panel > * { border-left: 0; border-right: 0; }
+  .hm-panel-head { margin-top: 64px; }
+  .hm-panel-foot { border-radius: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .hm-act { transition: none; } .hm-act:hover { transform: none; } }
+.jd-hint { display: inline-flex; align-items: center; gap: 6px; }
+.jd-swipe { color: var(--ap-coral-text); flex: none; }
+/* The hand moves with the tug, so motion and icon say the same thing. */
+.jd-top.is-nudge .jd-swipe { animation: jd-hand 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes jd-hand { 30%, 55% { transform: translateX(-6px); } }
+@media (prefers-reduced-motion: reduce) { .jd-top.is-nudge .jd-swipe { animation: none; } }

@@ -4,6 +4,7 @@ import { HouseClient } from "./HouseClient";
 import { PinInput } from "./PinInput";
 import { AppLoader } from "./AppLoader";
 import { StatusModal } from "./StatusModal";
+import { AppCard } from "./AppShell";
 import { forget, readSaved, save, type SavedHouse } from "./houseKey";
 
 // Opens a house by its name: straight in on a phone that has opened it before, otherwise ask for the PIN.
@@ -33,15 +34,15 @@ export function HouseByName({ slug }: { slug: string }) {
     } catch { setError("Could not open the house. Check your connection."); setState("pin"); }
   }
 
-  if (state === "loading") return <AppLoader label="Opening your house" />;
-  if (state === "missing") { window.location.reload(); return <AppLoader label="Opening" />; }
+  if (state === "loading") return <AppCard><AppLoader label="Opening your house" /></AppCard>;
+  if (state === "missing") { window.location.reload(); return <AppCard><AppLoader label="Opening" /></AppCard>; }
   if (state === "open" && house) return <HouseClient id={house.id} token={house.token} slug={slug} onLocked={() => { forget(slug); setName(house.name ?? null); setHouse(null); setPin(""); setState("pin"); }} />;
   return (
-    <>
+    <AppCard>
       <div className="ap-head"><h1 className="ap-title">{name ?? "Your house"}</h1><p className="ap-sub">Enter your 4-digit PIN</p></div>
       <PinInput value={pin} onChange={setPin} label="PIN" autoFocus onComplete={open} />
       <StatusModal onClose={() => setError(null)}
         status={state === "opening" ? { kind: "loading", title: "Checking your PIN" } : error ? { kind: "error", title: "That PIN did not work", line: error } : null} />
-    </>
+    </AppCard>
   );
 }
