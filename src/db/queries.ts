@@ -130,13 +130,13 @@ export function makeDatabase(url: string) {
     return { ok: true, id, name: String(rows[0].name), token };
   }
   async function cardForToken(token: string) {
-    const rows = await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
+    const rows = await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc,g.verdict,g.observed_max_c,g.obs_kind FROM cards c JOIN runs r ON r.id=c.run_id LEFT JOIN grades g ON g.run_id=r.id WHERE c.token=$1`,[token]);
     if (!rows.length) return null;
     const purchases = await query(`SELECT miner_slug,family,model,model_issued_at,temp_max_c,usable,reason,cost_usdc,signal_hash,approximate,receipt_json->>'receipt_hash' AS receipt_hash FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[rows[0].id]);
     // The public capability grants the preparation card, without the operator capability or identity.
     const snapshot = rows[0].house_snapshot as House;
     const done = await query(`SELECT position FROM card_task_done WHERE card_token=$1 ORDER BY position`,[token]);
-    return { id:rows[0].id,forecastDate:String(rows[0].forecast_date),status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,thresholdC:snapshot.thresholdC,marginC:snapshot.marginC,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases,done:done.map(r => Number(r.position)) };
+    return { id:rows[0].id,forecastDate:String(rows[0].forecast_date),status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,thresholdC:snapshot.thresholdC,marginC:snapshot.marginC,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases,done:done.map(r => Number(r.position)),grade:rows[0].verdict ? {verdict:String(rows[0].verdict),observedC:Number(rows[0].observed_max_c),obsKind:String(rows[0].obs_kind)} : null };
   }
   // Ticks or unticks one job on a card. False when the card does not exist or has no job at that position.
   async function setTaskDone(token: string, position: number, done: boolean): Promise<boolean> {
@@ -191,7 +191,7 @@ export function makeDatabase(url: string) {
   }
   // Run history for the operator's house page, newest first.
   async function houseRuns(houseId: string, limit = 30) {
-    return await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.started_at,r.status,r.result,r.show_tasks,r.cost_usdc,r.failure_reason,c.token AS card_token,g.verdict,g.observed_max_c,g.obs_kind
+    return await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.started_at,r.status,r.result,r.show_tasks,r.cost_usdc,r.failure_reason,c.token AS card_token,g.verdict,g.observed_max_c,g.obs_kind,g.provider_errors
       FROM runs r LEFT JOIN cards c ON c.run_id=r.id LEFT JOIN grades g ON g.run_id=r.id WHERE r.house_id=$1 ORDER BY r.started_at DESC LIMIT $2`,[houseId,limit]);
   }
   // Public record: every graded forecast error, no house or operator data.

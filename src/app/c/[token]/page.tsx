@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { gradeLine } from "../../../core/gradeCopy";
 import { notFound } from "next/navigation";
 import { databaseUrl } from "../../../config";
 import { makeDatabase } from "../../../db/queries";
@@ -33,6 +34,7 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
   const base = process.env.TELEGRAPH_BASE_URL?.replace(/\/$/, "");
   const signal = (hash: unknown) => (typeof hash === "string" && base ? `${base}/engine/v1/signal/${hash}` : null);
   const paid = card.purchases.filter(p => Number(p.cost_usdc) > 0);
+  const graded = card.grade ? gradeLine(card.grade.verdict, card.grade.observedC) : null;
   const sources = [...new Map(card.tasks.flatMap(t => t.metadata?.sources ?? []).map(s => [s.id, s])).values()];
 
   const why = card.result === "heat_job"
@@ -68,6 +70,12 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
         <summary>Why, and what Rexion bought</summary>
         <div className="ap-details-body">
           <p className="ap-hint">{why}</p>
+          {graded && (
+            <div className="ap-group">
+              <p className="ap-label">What happened</p>
+              <p className={`ap-hint ap-graded${graded.right === false ? " is-wrong" : ""}`}>{graded.text} Measured {card.grade!.obsKind === "station" ? "at the nearest weather station" : "from the day's recorded weather for the town"}, bought the next morning through Telegraph.</p>
+            </div>
+          )}
       <div className="ap-group">
             <p className="ap-label">What Rexion bought</p>
             <ul className="ap-rows">

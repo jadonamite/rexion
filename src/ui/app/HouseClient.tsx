@@ -4,15 +4,17 @@ import { PillButton, PillLink } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
 import { townById } from "../../core/towns";
 import { SetupStepper, type HouseInput } from "./SetupStepper";
-import { CheckIcon, ClockCounterClockwiseIcon, CopyIcon, GearSixIcon, HouseIcon, ListChecksIcon, LockSimpleIcon, PaperPlaneTiltIcon, SignOutIcon, ThermometerIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, CheckIcon, ClockCounterClockwiseIcon, XCircleIcon, CopyIcon, GearSixIcon, HouseIcon, ListChecksIcon, LockSimpleIcon, PaperPlaneTiltIcon, SignOutIcon, ThermometerIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
 import { AppLoader } from "./AppLoader";
 import { StatusModal, type Status } from "./StatusModal";
 import { AppCard } from "./AppShell";
 import { AppHeader } from "./AppHeader";
 import { CHANGE_SCRIPT, HoldToSpeak, sendSpeech } from "./HoldToSpeak";
 import type { SpokenChange } from "../../core/voice";
+import { gradeLine, houseScore, type GradeLine } from "../../core/gradeCopy";
 
-type Run = { id: string; forecast_date: string; result: string | null; show_tasks: boolean | null; status: string; card_token: string | null };
+type Run = { id: string; forecast_date: string; result: string | null; show_tasks: boolean | null; status: string; card_token: string | null;
+  verdict?: string | null; observed_max_c?: number | null; provider_errors?: { family: string; errorC: number }[] | null };
 type SavedTask = { label: string; deadlineLocal: string; metadata?: { templateId?: string | null; how?: string } };
 type Settings = Omit<HouseInput, "tasks"> & { tasks: SavedTask[]; marginC?: number; name?: string | null; slug?: string | null };
 const HOUSE_NAMES: Record<string, string> = { open_sided: "Open-sided", controlled: "Closed", other: "Something else" };
@@ -33,6 +35,19 @@ function says(run: Run, limit: number): { title: string; line: string; hot: bool
     case "check_no_forecast": return { title: "Check the weather", line: "No usable forecast came back tonight.", hot: false };
     default: return { title: "Checking", line: "The check is still running.", hot: false };
   }
+}
+
+const MODEL_NAME: Record<string, string> = { ecmwf: "ECMWF", gfs: "GFS" };
+
+// One graded line, with a tick when Rexion was right and a cross when it was not.
+function Graded({ g, className }: { g: GradeLine; className?: string }) {
+  return (
+    <span className={`hm-grade${g.right === false ? " is-wrong" : ""}${className ? ` ${className}` : ""}`}>
+      {g.right === true && <CheckCircleIcon weight="fill" size={16} aria-hidden="true" />}
+      {g.right === false && <XCircleIcon weight="fill" size={16} aria-hidden="true" />}
+      {g.text}
+    </span>
+  );
 }
 
 // The farmer's private page. Opened by name with a PIN (the phone keeps a key), or by an older secret link
@@ -115,6 +130,8 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
   const cardLink = latest?.card_token && latest.show_tasks ? `/c/${latest.card_token}` : null;
   // The newest card that has jobs on it, for sending to workers even after a quiet night.
   const lastJobs = runs.find((r) => r.card_token && r.show_tasks);
+  const lastGraded = runs.map((run) => ({ run, line: gradeLine(run.verdict, run.observed_max_c) })).find((x): x is { run: Run; line: GradeLine } => x.line !== null);
+  const score = houseScore(runs);
   const houseLink = () => (slug ? `${window.location.origin}/h/${slug}` : window.location.href);
 
   async function copyLink() {
@@ -215,6 +232,7 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
               <p className="ap-label">{latest ? `Latest check · ${day(latest.forecast_date)}` : "Latest check"}</p>
               <p className="ap-status-head">{now ? now.title : "No check yet"}</p>
               <p className="ap-sub">{now ? now.line : "The first check runs at 9 pm."}</p>
+              {lastGraded && <p className="hm-last"><span className="hm-last-day">{day(lastGraded.run.forecast_date)}:</span> <Graded g={lastGraded.line} /></p>}
             </section>
 
             <div className="hm-actions">
@@ -249,12 +267,19 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
           <p className="hm-panel-title">Earlier checks</p>
           <button type="button" className="ap-icon" aria-label="Close earlier checks" onClick={() => setPanel(false)}><XIcon weight="bold" size={16} /></button>
         </div>
+        {score && (
+          <div className="hm-score" aria-label="How Rexion has done here">
+            <p className="hm-score-big">{score.nights ? <>Right on <strong>{score.right} of {score.nights}</strong> {score.nights === 1 ? "night" : "nights"}</> : "Graded each morning"}</p>
+            <p className="hm-score-s">Checked against what the temperature reached in {town}.{score.models.length > 0 && <> On average {score.models.map((m) => `${MODEL_NAME[m.family] ?? m.family} was off by ${m.offC} °C`).join(", ")}.</>}</p>
+          </div>
+        )}
         {runs.length ? (
           <ul className="hm-runs">
             {runs.map((r) => {
               const say = says(r, s.thresholdC);
               const body = (<>
-                <span className="hm-run-t"><span className="hm-run-day">{day(r.forecast_date)}</span><span className={`hm-run-say${say.hot ? " is-hot" : ""}`}>{say.title}</span></span>
+                <span className="hm-run-t"><span className="hm-run-day">{day(r.forecast_date)}</span><span className={`hm-run-say${say.hot ? " is-hot" : ""}`}>{say.title}</span>
+                  {(() => { const g = gradeLine(r.verdict, r.observed_max_c); return g ? <Graded g={g} className="is-small" /> : null; })()}</span>
                 {r.card_token && <span className="hm-mini" aria-hidden="true"><span className="hm-mini-rule" /><span className="hm-mini-l" /><span className="hm-mini-l is-short" /></span>}
               </>);
               return <li key={r.id}>{r.card_token ? <a className="hm-run" href={`/c/${r.card_token}`} aria-label={`${day(r.forecast_date)}, ${say.title}, open the jobs`}>{body}</a> : <div className="hm-run">{body}</div>}</li>;
