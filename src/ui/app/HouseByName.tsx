@@ -33,7 +33,7 @@ export function HouseByName({ slug }: { slug: string }) {
   }
 
   if (state === "loading") return <AppLoader label="Opening your house" />;
-  if (state === "missing") return <div className="ap-head"><h1 className="ap-title">No house by that name</h1><p className="ap-sub">Check the link, or set up a new house</p></div>;
+  if (state === "missing") { window.location.reload(); return <AppLoader label="Opening" />; }
   if (state === "open" && house) return <HouseClient id={house.id} token={house.token} slug={slug} onLocked={() => { forget(slug); setHouse(null); setState("pin"); }} />;
   return (
     <>
