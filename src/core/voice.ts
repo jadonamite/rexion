@@ -91,3 +91,63 @@ export function cleanJob(raw: unknown): { label: string | null; time: string | n
   const label = str(o.label, 200);
   return { label: label ? label[0].toUpperCase() + label.slice(1) : null, time: time(o.time) };
 }
+
+// A spoken change to an existing farm: new values for a few settings, and edits to jobs by their number.
+export type CurrentFarm = { town: string; houseType: Housing; thresholdC: number; leadHours: number; jobs: { label: string; time: string; how?: string }[] };
+export type JobEdit = { index: number | null; remove: boolean; label: string | null; time: string | null; how: string | null };
+export type SpokenChange = { town: string | null; houseType: Housing | null; thresholdC: number | null; leadHours: number | null; jobs: JobEdit[] };
+
+const CHANGE_SYSTEM = `A Nigerian poultry farmer is changing their Rexion heat-warning settings by voice. You get their current settings as JSON and what they said. Return JSON only:
+{"town": id or null, "houseType": "open_sided"|"controlled"|"other"|null, "thresholdC": number or null, "leadHours": number or null,
+ "jobs": [{"index": number of an existing job or null for a new job, "remove": true|false, "label": new wording or null, "time": "HH:MM" or null, "how": how the job is done in their words or null}]}
+Only include what they asked to change; null means keep. Town ids: ${TOWNS.map((t) => t.id).join(", ")}.
+Match a job by meaning ("the water one" is the drinking water job). Jobs happen the morning before the heat, so a time without am or pm from 1 to 11 is morning.
+Speech recognition may misspell words. The farmer may mix English, Pidgin, Yoruba, Hausa or Igbo.`;
+
+export async function readChange(text: string, current: CurrentFarm, key: string, fetcher: typeof fetch = fetch): Promise<unknown> {
+  const res = await fetcher(`${GROQ}/chat/completions`, {
+    method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      model: "openai/gpt-oss-20b", temperature: 0, response_format: { type: "json_object" },
+      messages: [{ role: "system", content: CHANGE_SYSTEM }, { role: "user", content: `Current settings: ${JSON.stringify({ ...current, jobs: current.jobs.map((j, index) => ({ index, ...j })) })}\nThey said: ${text}` }],
+    }),
+  });
+  if (!res.ok) throw new Error(`reading ${res.status}`);
+  const content = (await res.json()).choices?.[0]?.message?.content;
+  return JSON.parse(typeof content === "string" ? content : "{}");
+}
+
+// Keeps only edits the form accepts and that point at a real job.
+export function cleanChange(raw: unknown, jobCount: number): SpokenChange {
+  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const jobs = Array.isArray(o.jobs) ? o.jobs : [];
+  return {
+    town: town(o.town),
+    houseType: HOUSING.includes(o.houseType as Housing) ? (o.houseType as Housing) : null,
+    thresholdC: int(o.thresholdC, 25, 45),
+    leadHours: int(o.leadHours, 3, 12),
+    jobs: jobs.slice(0, 8).flatMap((j): JobEdit[] => {
+      const r = (j && typeof j === "object" ? j : {}) as Record<string, unknown>;
+      const index = typeof r.index === "number" && Number.isInteger(r.index) && r.index >= 0 && r.index < jobCount ? r.index : null;
+      // Removing a job that matches none of the farm's jobs changes nothing.
+      if (r.remove === true && index === null) return [];
+      const said = str(r.label, 200);
+      const edit = { index, remove: r.remove === true && index !== null, label: said ? said[0].toUpperCase() + said.slice(1) : null, time: time(r.time), how: str(r.how, 500) };
+      if (index === null && (!edit.label || edit.remove)) return [];
+      if (index !== null && !edit.remove && !edit.label && !edit.time && !edit.how) return [];
+      return [edit];
+    }),
+  };
+}
+
+export function readCurrentFarm(raw: unknown): CurrentFarm | null {
+  try {
+    const o = JSON.parse(typeof raw === "string" ? raw : "") as Record<string, unknown>;
+    if (!o || !Array.isArray(o.jobs)) return null;
+    return {
+      town: String(o.town ?? ""), houseType: (HOUSING.includes(o.houseType as Housing) ? o.houseType : "other") as Housing,
+      thresholdC: Number(o.thresholdC), leadHours: Number(o.leadHours),
+      jobs: o.jobs.slice(0, 20).map((j) => { const r = (j ?? {}) as Record<string, unknown>; return { label: String(r.label ?? "").slice(0, 200), time: String(r.time ?? "").slice(0, 5), ...(r.how ? { how: String(r.how).slice(0, 500) } : {}) }; }),
+    };
+  } catch { return null; }
+}

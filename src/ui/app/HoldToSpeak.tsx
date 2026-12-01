@@ -15,6 +15,8 @@ export const SETUP_SCRIPT: Script = [
   { lead: "Fill the drinkers by", said: "6 in the morning" },
   { lead: "Check the fans by", said: "7" },
 ];
+export const HOW_SCRIPT: Script = [{ lead: "Fill the", said: "two big tanks from the borehole" }, { lead: "then", said: "open every drinker line and check it runs" }];
+export const CHANGE_SCRIPT: Script = [{ lead: "Warn me at", said: "35 degrees" }, { lead: "Move the water job to", said: "5 in the morning" }, { lead: "Add a job:", said: "check the generator diesel by 5:30" }];
 export const JOB_SCRIPT: Script = [{ lead: "Check the generator has diesel by", said: "5:30 in the morning" }];
 
 function ScriptLines({ script }: { script: Script }) {
@@ -106,8 +108,9 @@ export function HoldToSpeak({ label, script, onAudio, onError, disabled = false 
 }
 
 // Sends a recording to Rexion and returns what was heard plus the values read from it.
-export async function sendSpeech<T>(audio: Blob, mode: "setup" | "job"): Promise<{ heard: string } & T> {
+export async function sendSpeech<T>(audio: Blob, mode: "setup" | "job" | "how" | "change", current?: unknown): Promise<{ heard: string } & T> {
   const form = new FormData();
+  if (current) form.append("current", JSON.stringify(current));
   form.append("audio", audio, "speech");
   form.append("mode", mode);
   const res = await fetch("/api/voice", { method: "POST", body: form });
