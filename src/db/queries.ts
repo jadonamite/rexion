@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import type { RunStore, House } from "../core/run";
 import type { GradeStore, DueRun } from "../core/grading";
 import type { Result } from "../core/decide";
+import { HouseNameTakenError, OPEN_FAILS_PER_CLIENT, OPEN_FAILS_PER_HOUSE, OPEN_WINDOW_MIN, validSlug, verifyPin } from "../core/access";
 import { HouseBudgetConflictError, HouseThrottledError, customTaskProvenance, parseHouseSettings, validEditToken, validHouseId, type HouseSettings } from "../core/houses";
 
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -40,38 +41,39 @@ export function makeDatabase(url: string) {
     },
     async failRun(id,reason) { await query(`UPDATE runs SET failure_reason=$2,result='check_no_forecast',show_tasks=false,cost_usdc=(SELECT COALESCE(SUM(actual_usdc),0) FROM reservations WHERE run_id=$1 AND state='settled') WHERE id=$1 AND status='incomplete'`,[id,reason]); },
   };
-  async function createHouse(input: unknown, client: string): Promise<{ id: string; editToken: string }> {
+  async function createHouse(input: unknown, client: string, access?: { name: string; slug: string; pinHash: string }): Promise<{ id: string; editToken: string }> {
     const settings = parseHouseSettings(input);
     if (!/^[a-f0-9]{64}$/.test(client)) throw new Error("Invalid client hash");
     const operatorId = randomUUID(), id = randomUUID(), editToken = randomBytes(24).toString("hex");
     try { await sql.transaction([
       sql.query(`SELECT record_house_creation($1,$2,$3)`,[client,CREATIONS_PER_CLIENT_DAY,CREATIONS_PER_DAY]),
       sql.query(`INSERT INTO operators(id,cap_run_usdc,cap_day_usdc) VALUES($1,$2,$3)`,[operatorId,settings.capRunUsdc,settings.capDayUsdc]),
-      sql.query(`INSERT INTO houses(id,operator_id,edit_token_hash,town,house_type,threshold_c,margin_c,lead_hours) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[id,operatorId,tokenHash(editToken),settings.town,settings.houseType,settings.thresholdC,settings.marginC,settings.leadHours]),
+      sql.query(`INSERT INTO houses(id,operator_id,edit_token_hash,town,house_type,threshold_c,margin_c,lead_hours,name,slug,pin_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,[id,operatorId,tokenHash(editToken),settings.town,settings.houseType,settings.thresholdC,settings.marginC,settings.leadHours,access?.name ?? null,access?.slug ?? null,access?.pinHash ?? null]),
       sql.query(`INSERT INTO tasks(house_id,label,deadline_local,position,metadata) SELECT $1,t.label,t."deadlineLocal"::time,t.position,t.metadata FROM jsonb_to_recordset($2::jsonb) AS t(label text,"deadlineLocal" text,position integer,metadata jsonb)`,[id,JSON.stringify(settings.tasks)]),
     ]); } catch (error) {
       if (error instanceof Error && error.message.includes("house_creation_throttled")) throw new HouseThrottledError("Too many new houses right now. Try again tomorrow.");
+      if (error instanceof Error && error.message.includes("houses_slug")) throw new HouseNameTakenError("That house name is taken. Try another.");
       throw error;
     }
     return { id, editToken };
   }
-  async function houseSettingsForToken(id: string, token: string): Promise<(HouseSettings & { id: string; operatorId: string }) | null> {
+  async function houseSettingsForToken(id: string, token: string): Promise<(HouseSettings & { id: string; operatorId: string; name: string | null; slug: string | null }) | null> {
     if (!validHouseId(id) || !validEditToken(token)) return null;
-    const rows = await query(`SELECT h.id,h.operator_id,h.town,h.house_type,h.threshold_c,h.margin_c,h.lead_hours,o.cap_run_usdc,o.cap_day_usdc,
+    const rows = await query(`SELECT h.id,h.operator_id,h.name,h.slug,h.town,h.house_type,h.threshold_c,h.margin_c,h.lead_hours,o.cap_run_usdc,o.cap_day_usdc,
       COALESCE((SELECT jsonb_agg(jsonb_build_object('label',t.label,'deadlineLocal',to_char(t.deadline_local,'HH24:MI'),'position',t.position,'metadata',t.metadata) ORDER BY t.position) FROM tasks t WHERE t.house_id=h.id),'[]'::jsonb) AS tasks
-      FROM houses h JOIN operators o ON o.id=h.operator_id WHERE h.id=$1 AND h.edit_token_hash=$2 AND h.active`,[id,tokenHash(token)]);
+      FROM houses h JOIN operators o ON o.id=h.operator_id WHERE h.id=$1 AND (h.edit_token_hash=$2 OR EXISTS(SELECT 1 FROM house_sessions s WHERE s.house_id=h.id AND s.token_hash=$2)) AND h.active`,[id,tokenHash(token)]);
     if (!rows.length) return null;
     const h = rows[0];
-    return {id:String(h.id),operatorId:String(h.operator_id),town:String(h.town),houseType:String(h.house_type) as HouseSettings["houseType"],thresholdC:Number(h.threshold_c),marginC:Number(h.margin_c),leadHours:Number(h.lead_hours),capRunUsdc:String(h.cap_run_usdc),capDayUsdc:String(h.cap_day_usdc),tasks:h.tasks as HouseSettings["tasks"]};
+    return {id:String(h.id),operatorId:String(h.operator_id),name:h.name === null ? null : String(h.name),slug:h.slug === null ? null : String(h.slug),town:String(h.town),houseType:String(h.house_type) as HouseSettings["houseType"],thresholdC:Number(h.threshold_c),marginC:Number(h.margin_c),leadHours:Number(h.lead_hours),capRunUsdc:String(h.cap_run_usdc),capDayUsdc:String(h.cap_day_usdc),tasks:h.tasks as HouseSettings["tasks"]};
   }
   async function updateHouse(id: string, token: string, input: unknown): Promise<boolean> {
     if (!validHouseId(id) || !validEditToken(token)) return false;
     const settings = parseHouseSettings(input);
     // A separate lock statement makes the following statement see the latest committed reservations.
     const results = await sql.transaction([
-      sql.query(`SELECT o.id FROM operators o JOIN houses h ON h.operator_id=o.id WHERE h.id=$1 AND h.edit_token_hash=$2 AND h.active FOR UPDATE OF o,h`,[id,tokenHash(token)]),
+      sql.query(`SELECT o.id FROM operators o JOIN houses h ON h.operator_id=o.id WHERE h.id=$1 AND (h.edit_token_hash=$2 OR EXISTS(SELECT 1 FROM house_sessions s WHERE s.house_id=h.id AND s.token_hash=$2)) AND h.active FOR UPDATE OF o,h`,[id,tokenHash(token)]),
       sql.query(`WITH permitted AS (
-        SELECT id,operator_id FROM houses WHERE id=$1 AND edit_token_hash=$2 AND active
+        SELECT id,operator_id FROM houses WHERE id=$1 AND (edit_token_hash=$2 OR EXISTS(SELECT 1 FROM house_sessions s WHERE s.house_id=houses.id AND s.token_hash=$2)) AND active
       ), changed_operator AS (
         UPDATE operators o SET cap_run_usdc=$3,cap_day_usdc=$4
         WHERE o.id=(SELECT operator_id FROM permitted)
@@ -104,6 +106,28 @@ export function makeDatabase(url: string) {
     const purchases = await query(`SELECT id,miner_slug,family,model,model_issued_at,request_json,http_status,result_json,receipt_json,usable,reason,temp_max_c,cost_usdc,signal_hash,approximate FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[id]);
     const reservations = await query(`SELECT amount_usdc,actual_usdc,state FROM reservations WHERE run_id=$1 ORDER BY created_at,id`,[id]);
     return { ...rows[0], purchases, reservations } as Record<string, unknown> & { purchases: Record<string,unknown>[]; reservations: Record<string,unknown>[] };
+  }
+  // The public name for a link, or null when no house uses it.
+  async function houseBySlug(slug: string): Promise<{ id: string; name: string } | null> {
+    if (!validSlug(slug)) return null;
+    const rows = await query(`SELECT id,name FROM houses WHERE slug=$1 AND active`,[slug]);
+    return rows.length ? { id: String(rows[0].id), name: String(rows[0].name) } : null;
+  }
+  // Checks a PIN under the attempt limits; on success the device gets its own key for this house.
+  async function openHouse(slug: string, pin: string, client: string): Promise<{ ok: true; id: string; name: string; token: string } | { ok: false; locked: boolean }> {
+    const rows = await query(`SELECT id,name,pin_hash FROM houses WHERE slug=$1 AND active AND pin_hash IS NOT NULL`,[slug]);
+    if (!rows.length) return { ok: false, locked: false };
+    const id = String(rows[0].id);
+    const fails = await query(`SELECT
+        (SELECT COUNT(*) FROM house_open_attempts WHERE house_id=$1 AND NOT ok AND at > now() - make_interval(mins => $3)) AS house_fails,
+        (SELECT COUNT(*) FROM house_open_attempts WHERE client_hash=$2 AND NOT ok AND at > now() - interval '1 hour') AS client_fails`,[id,client,OPEN_WINDOW_MIN]);
+    if (Number(fails[0].house_fails) >= OPEN_FAILS_PER_HOUSE || Number(fails[0].client_fails) >= OPEN_FAILS_PER_CLIENT) return { ok: false, locked: true };
+    const ok = verifyPin(pin, String(rows[0].pin_hash));
+    await query(`INSERT INTO house_open_attempts(house_id,client_hash,ok) VALUES($1,$2,$3)`,[id,client,ok]);
+    if (!ok) return { ok: false, locked: false };
+    const token = randomBytes(24).toString("hex");
+    await query(`INSERT INTO house_sessions(token_hash,house_id) VALUES($1,$2)`,[tokenHash(token),id]);
+    return { ok: true, id, name: String(rows[0].name), token };
   }
   async function cardForToken(token: string) {
     const rows = await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
@@ -174,5 +198,5 @@ export function makeDatabase(url: string) {
     const rows = await query(`SELECT g.provider_errors,g.verdict,g.obs_kind FROM grades g`);
     return rows.flatMap(r => (r.provider_errors as import("../core/grade").ProviderError[]).map(e => ({...e,obsKind:String(r.obs_kind)})));
   }
-  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone };
+  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse };
 }

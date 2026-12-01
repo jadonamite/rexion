@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ClockIcon, FanIcon, HouseIcon, MapPinIcon, ThermometerIcon, WarehouseIcon } from "@phosphor-icons/react/dist/ssr";
 import { PillButton } from "../kit/PillButton";
 import { SelectMenu } from "../kit/SelectMenu";
@@ -9,6 +9,8 @@ import { TOWNS, townById } from "../../core/towns";
 import { taskDefaults, type Housing } from "../../core/defaults";
 import { Glyph, jobIcon } from "./Glyph";
 import { Modal } from "./Modal";
+import { PinInput } from "./PinInput";
+import { slugify } from "../../core/slug";
 
 export type HouseInput = {
   town: string; houseType: Housing; thresholdC: number; leadHours: number;
@@ -28,8 +30,7 @@ const SHORT: Record<string, string> = { water: "Drinking water", ventilation: "V
 // Defaults the farmer never has to think about: how far apart the two forecasts may be,
 // and how much test USDC one check and one day may spend.
 const MARGIN_C = 3, CAP_RUN = "20000", CAP_DAY = "40000";
-const STEPS = ["house", "warning", "jobs"] as const;
-type Step = (typeof STEPS)[number];
+type Step = "house" | "warning" | "jobs" | "lock";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 function jobsFor(housing: Housing, misting: boolean, prev: Job[]): Job[] {
@@ -42,7 +43,13 @@ const nameOf = (j: Job) => (j.custom ? j.label : SHORT[j.templateId ?? ""] ?? j.
 // Setting up a house in three short steps; times are picked in a modal.
 export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: HouseInput; submitLabel: string; onSubmit: (body: Record<string, unknown>) => Promise<string | null> }) {
   const hadMisting = Boolean(initial?.tasks.some((t) => t.templateId === "misting"));
+  // A new house ends with choosing its PIN; changing an existing house skips that step.
+  const STEPS: Step[] = initial ? ["house", "warning", "jobs"] : ["house", "warning", "jobs", "lock"];
+  const last = STEPS[STEPS.length - 1];
   const [step, setStep] = useState<Step>("house");
+  const [name, setName] = useState("");
+  const [nameState, setNameState] = useState<"idle" | "checking" | "free" | "taken">("idle");
+  const [pin, setPin] = useState("");
   const [town, setTown] = useState(initial?.town ?? "");
   const [housing, setHousing] = useState<Housing>(initial?.houseType ?? "open_sided");
   const [limit, setLimit] = useState(initial?.thresholdC ?? 34);
@@ -65,9 +72,20 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
   const blockedHour = (h: number) => h < earliest && h < 21;
   const chosen = jobs.filter((j) => j.on);
   const i = STEPS.indexOf(step);
+  const slug = slugify(name);
+  // Is the link name free? Checked a moment after typing stops.
+  useEffect(() => {
+    if (initial || slug.length < 3) { setNameState("idle"); return; }
+    setNameState("checking");
+    const t = setTimeout(async () => {
+      try { const r = await fetch(`/api/h/${slug}`); setNameState(r.status === 404 ? "free" : r.ok ? "taken" : "idle"); } catch { setNameState("idle"); }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [slug, initial]);
   const valid: Record<Step, boolean> = {
-    house: Boolean(town), warning: true,
+    house: Boolean(town) && (Boolean(initial) || (slug.length >= 3 && nameState !== "taken" && nameState !== "checking")), warning: true,
     jobs: chosen.length > 0 && chosen.every((j) => j.time && !blockedHour(Number(j.time.slice(0, 2)))) && checked,
+    lock: /^\d{4}$/.test(pin),
   };
   const go = (d: number) => { setError(null); setStep(STEPS[Math.min(STEPS.length - 1, Math.max(0, i + d))]); };
   const update = (key: string, patch: Partial<Job>) => setJobs((js) => js.map((j) => (j.key === key ? { ...j, ...patch } : j)));
@@ -86,6 +104,7 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
   async function save() {
     setError(null); setBusy(true);
     const message = await onSubmit({
+      ...(initial ? {} : { name: name.trim(), pin }),
       town, houseType: housing, thresholdC: limit, marginC: MARGIN_C, leadHours: notice,
       capRunUsdc: initial?.capRunUsdc ?? CAP_RUN, capDayUsdc: initial?.capDayUsdc ?? CAP_DAY, confirmed: true,
       tasks: chosen.map((j) => ({ label: j.label.trim(), deadlineLocal: j.time, ...(j.templateId ? { templateId: j.templateId } : {}), ...(j.templateId === "misting" ? { equipmentConfirmed: true } : {}) })),
@@ -106,7 +125,15 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
 
       <div className="st-body" key={step}>
         {step === "house" && (<>
-          {head("Your house", "Where it is, and what kind it is")}
+          {head("Your house", "Its name, where it is, and what kind it is")}
+          {!initial && (
+            <div className="ap-group">
+              <input className="ap-input" value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="House name, like Ade Poultry" aria-label="House name" maxLength={40} />
+              <p className={`ap-hint${nameState === "taken" ? " is-bad" : ""}`} aria-live="polite">
+                {slug.length < 3 ? "This becomes your house link" : nameState === "taken" ? "That name is taken, try another" : <>rexion.namite.xyz/h/<b>{slug}</b></>}
+              </p>
+            </div>
+          )}
           <SelectMenu label="Town" value={town} placeholder="Choose your town" options={TOWN_OPTIONS} onChange={setTown} />
           <div className="st-choices" role="radiogroup" aria-label="House">
             {HOUSING.map((h) => (
@@ -158,12 +185,17 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
           <label className="ap-check"><input className="ap-box" type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />I&rsquo;ve checked these jobs and times</label>
         </>)}
 
+        {step === "lock" && (<>
+          {head("Lock your house", "Choose a 4-digit PIN. You will need it to open your house on another phone")}
+          <PinInput value={pin} onChange={setPin} label="PIN" autoFocus />
+          <p className="ap-hint st-center">This phone will remember it after you save</p>
+        </>)}
       </div>
 
       <div className="st-nav">
         {error && <p className="ap-error" role="alert">{error}</p>}
-        {step === "jobs"
-          ? <PillButton className="ap-wide" onClick={save} disabled={!valid.jobs || busy} mark={<EggChip />}>{busy ? "Saving…" : submitLabel}</PillButton>
+        {step === last
+          ? <PillButton className="ap-wide" onClick={save} disabled={!valid[last] || busy} mark={<EggChip />}>{busy ? "Saving…" : submitLabel}</PillButton>
           : <PillButton className="ap-wide" onClick={() => go(1)} disabled={!valid[step]} mark={<EggChip />}>Next</PillButton>}
         {i > 0 && <button type="button" className="ap-link" onClick={() => go(-1)}>Back</button>}
       </div>

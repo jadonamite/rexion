@@ -123,7 +123,7 @@ body:has(.ap) { background: var(--ap-frame); }
 
 /* Setup stepper. */
 .st { display: grid; gap: 28px; }
-.st-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.st-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .st-progress span { height: 4px; border-radius: 2px; background: var(--ap-line); transition: background-color 400ms ease; }
 .st-progress .is-on { background: var(--ap-ink); }
 .st-body { display: grid; gap: 16px; animation: st-in 360ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -157,3 +157,21 @@ body:has(.ap) { background: var(--ap-frame); }
 .ap .tw-row:focus-visible { outline: none; }
 .ap .tw-digits:focus-visible { outline: none; }
 .ap-modal:focus { outline: none; }
+
+/* House page tools, link box, PIN, loader. */
+.ap-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ap-toolset { display: flex; gap: 4px; }
+.ap-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ap-wash); color: var(--ap-ink-2); cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.ap-icon:hover { background: var(--ap-line); color: var(--ap-ink); }
+.ap-linkbox { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 4px 4px 20px; border: 1px solid var(--ap-line); border-radius: 9999px; font-size: 15px; }
+.ap-linkbox span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-hint.is-bad { color: var(--ap-coral-text); }
+.ap-hint b { font-weight: 600; color: var(--ap-ink); }
+.pin { display: flex; justify-content: center; gap: 12px; }
+.pin-box { width: 64px; height: 72px; border: 1px solid var(--ap-line); border-radius: 18px; background: #fff; color: var(--ap-ink); font: inherit; font-size: 32px; font-weight: 600; text-align: center; caret-color: var(--ap-coral); transition: border-color 200ms ease; }
+.pin-box:focus { outline: none; border-color: var(--ap-ink); }
+.ap-loader { display: grid; justify-items: center; gap: 16px; padding: 24px 0; }
+.ap-loader svg { width: 72px; height: 72px; color: var(--ap-ink); }
+.ap-loader .ap-x { fill: var(--ap-ink); }
+.ap-loading { justify-content: center; }
+.ap-loading-in { margin: auto; padding: 32px 48px; border-radius: 28px; background: var(--ap-paper); }
