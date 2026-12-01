@@ -4,12 +4,14 @@ import type { Housing } from "./defaults";
 // Turning a spoken setup into form values. Speech becomes text with Whisper, then a small model reads the
 // text into fields. Nothing is saved: the farmer sees the filled form and confirms every step.
 
-export type SpokenJob = { kind: "water" | "ventilation" | "misting" | "feeding-plan" | "other"; label: string; time: string | null };
-export type SpokenSetup = { name: string | null; town: string | null; houseType: Housing | null; thresholdC: number | null; leadHours: number | null; jobs: SpokenJob[] };
+export type JobWhen = "heat" | "rain" | "cold";
+export type SpokenJob = { kind: "water" | "ventilation" | "misting" | "feeding-plan" | "other"; label: string; time: string | null; when: JobWhen };
+export type SpokenSetup = { name: string | null; town: string | null; houseType: Housing | null; thresholdC: number | null; leadHours: number | null; rainOn: boolean | null; coldBelowC: number | null; jobs: SpokenJob[] };
 
 const KINDS = ["water", "ventilation", "misting", "feeding-plan", "other"] as const;
 const HOUSING: Housing[] = ["open_sided", "controlled", "other"];
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const when = (v: unknown): JobWhen => (v === "rain" || v === "cold" ? v : "heat");
 
 const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const int = (v: unknown, lo: number, hi: number) => {
@@ -61,12 +63,14 @@ export function cleanSetup(raw: unknown): SpokenSetup {
     houseType: HOUSING.includes(o.houseType as Housing) ? (o.houseType as Housing) : null,
     thresholdC: int(o.thresholdC, 25, 45),
     leadHours: int(o.leadHours, 3, 12),
+    rainOn: o.rainOn === true ? true : null,
+    coldBelowC: int(o.coldBelowC, 5, 30),
     jobs: jobs.slice(0, 8).flatMap((j): SpokenJob[] => {
       const r = (j && typeof j === "object" ? j : {}) as Record<string, unknown>;
       const said = str(r.label, 200); if (!said) return [];
       const label = said[0].toUpperCase() + said.slice(1);
       const kind = KINDS.includes(r.kind as SpokenJob["kind"]) ? (r.kind as SpokenJob["kind"]) : "other";
-      return [{ kind, label, time: time(r.time) }];
+      return [{ kind, label, time: time(r.time), when: when(r.when) }];
     }),
   };
 }
@@ -78,11 +82,14 @@ Fields (use null when the farmer did not say it; never guess):
 - houseType: "open_sided" (curtains, mesh, open sides), "controlled" (closed, fans, cooling) or "other".
 - thresholdC: the temperature in Celsius at which they want a warning.
 - leadHours: how many hours of notice their workers need.
-- jobs: jobs to do before a hot day, each {"kind": "water"|"ventilation"|"misting"|"feeding-plan"|"other", "label": short plain wording, "time": "HH:MM" 24-hour or null}.
+- rainOn: true if they want a warning when rain is coming, else null.
+- coldBelowC: the night temperature in Celsius below which they want a cold-night warning, or null.
+- jobs: jobs to get ready, each {"kind": "water"|"ventilation"|"misting"|"feeding-plan"|"other", "label": short plain wording, "time": "HH:MM" 24-hour or null, "when": "heat"|"rain"|"cold"}.
+  "when" is what the job is for: "rain" for jobs before rain ("when it rains, cover the feed"), "cold" for jobs before a cold night ("on a cold night, close the curtains"), otherwise "heat".
 The farmer may mix English, Pidgin, Yoruba, Hausa or Igbo. The text comes from speech recognition, so town names may be misspelled: choose the town that clearly sounds the same (for example "Iberton" is ibadan).
 These jobs happen the morning before the heat, so a time without am or pm from 1 to 11 is morning ("half past five" is "05:30"; "6 in the morning" is "06:00").`;
 
-const JOB_SYSTEM = `You read one job a Nigerian poultry farmer said aloud and return JSON only: {"label": short plain wording of the job, "time": "HH:MM" 24-hour or null}. Never guess a time that was not said. Jobs happen the morning before the heat, so a time without am or pm from 1 to 11 is morning ("half past five" is "05:30"). The farmer may mix English, Pidgin, Yoruba, Hausa or Igbo.`;
+const JOB_SYSTEM = `You read one job a Nigerian poultry farmer said aloud and return JSON only: {"label": short plain wording of the job, "time": "HH:MM" 24-hour or null, "when": "rain" if it is a job before rain ("when it rains, cover the feed"), "cold" if it is before a cold night, otherwise "heat"}. Never guess a time that was not said. Jobs happen the morning before the heat, so a time without am or pm from 1 to 11 is morning ("half past five" is "05:30"). The farmer may mix English, Pidgin, Yoruba, Hausa or Igbo.`;
 
 const GROQ = "https://api.groq.com/openai/v1";
 
@@ -111,10 +118,10 @@ export async function readSpoken(text: string, mode: "setup" | "job", key: strin
   return JSON.parse(typeof content === "string" ? content : "{}");
 }
 
-export function cleanJob(raw: unknown): { label: string | null; time: string | null } {
+export function cleanJob(raw: unknown): { label: string | null; time: string | null; when: JobWhen } {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const label = str(o.label, 200);
-  return { label: label ? label[0].toUpperCase() + label.slice(1) : null, time: time(o.time) };
+  return { label: label ? label[0].toUpperCase() + label.slice(1) : null, time: time(o.time), when: when(o.when) };
 }
 
 // A spoken change to an existing farm: new values for a few settings, and edits to jobs by their number.

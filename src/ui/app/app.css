@@ -131,6 +131,9 @@ body:has(.ap) { background: var(--ap-frame); }
 .st-set { display: grid; gap: 8px; }
 .st-line { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 4px 4px 8px; border: 1px solid var(--ap-line); border-radius: 9999px; }
 .st-line output { min-width: 72px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-toggle { padding-right: 16px; cursor: pointer; }
+.st-toggle .ap-row-t { flex: 1; cursor: pointer; }
+.st-toggle output { min-width: 56px; }
 .st-center { text-align: center; }
 .st-job { gap: 12px; }
 .st-time { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 16px; border: 1px solid var(--ap-line); border-radius: 9999px; background: transparent; color: var(--ap-ink); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color 200ms ease; }
@@ -287,6 +290,7 @@ body:has(.hm) { background: var(--ap-paper); }
 .hm-title { font-size: 38px; }
 .hm-status { text-align: left; padding: 20px 24px; }
 .hm-status .ap-sub { margin: 0; }
+.hm-status .hm-extra { margin-top: 6px; }
 .hm-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .hm-act { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 152px; padding: 16px; border: 1px solid var(--ap-line); border-radius: 20px; background: #fff; color: var(--ap-ink);
   font: inherit; text-align: left; text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease; }
@@ -392,3 +396,7 @@ a.hm-run:hover { background: var(--ap-wash); }
 .nb-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; line-height: 1.45; color: var(--ap-quiet); }
 .nb-hint svg { flex: none; margin-top: 2px; }
 .hm-notify { width: 100%; }
+
+/* Why a card has jobs, one line per warning that fired. */
+.ap-reasons { display: grid; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; color: var(--ap-quiet); text-align: left; }
+.ap-reasons b { color: var(--ap-ink); font-weight: 600; }

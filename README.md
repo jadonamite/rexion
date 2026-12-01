@@ -22,6 +22,8 @@ Every evening at 21:00 Lagos time it buys tomorrow's maximum temperature for the
    | Spending cap reached | `check_cap` | check manually |
 
    Only two agreeing forecasts below the line can produce "no action needed". Every failure tells the farmer to check by hand.
+
+   A house can also ask for rain and cold night warnings. The same two answers carry them, so they cost nothing extra. Rain counts when MET Norway gives 1 mm or more for the day (it publishes no rain chance for Nigeria; a chance of 60% or more also counts) or 7Timer gives showers, rain or storms. A cold night counts when a forecast low is at or below the farm's limit. Each warning fires when either forecast says it, and the card says whether both or only one did. Each job belongs to a hot day, rain or a cold night, and a card shows only the jobs whose warning fired.
 5. The job card is a link that opens on a phone. It lists the tasks in time order, both forecasts with provider, value, cost and receipt, and says it is a preparation reminder from an outdoor forecast, not a reading of the house and not veterinary advice.
 6. At 10:00 Lagos time the next day the grader buys the observed daily maximum for each town and date that had runs. Station records come first; when no station exists within 50 km it uses ERA5 reanalysis and records which kind it was. Each run is graded `hit`, `false_alarm`, `miss`, `correct_quiet` or `manual_check`, and each provider gets its signed error.
 
@@ -131,7 +133,8 @@ On Vercel, `vercel.json` schedules `/api/cron/daily` at 20:00 UTC (21:00 in Lago
 - GFS answers do not echo a place name, so the location check for 7Timer rests on Rexion sending the fixed town centre.
 - No weather station within 50 km has a record for the towns tested, so grades for Nigerian towns rest on ERA5 reanalysis. Each grade stores whether it came from a station or reanalysis.
 - A `payment_unconfirmed` run needs a person to reconcile it against the escrow record.
-- The trigger is the outdoor daily maximum only. The forecast intent returns no humidity, so there is no heat index.
+- The heat trigger is the outdoor daily maximum only. The forecast intent returns no humidity, so there is no heat index.
+- Grading scores the heat decision only. Rain and cold warnings are not graded yet.
 
 ## Layout
 

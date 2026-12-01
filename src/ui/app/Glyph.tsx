@@ -1,4 +1,4 @@
-import { BowlFoodIcon, CloudFogIcon, DropIcon, FanIcon, ListChecksIcon } from "@phosphor-icons/react/dist/ssr";
+import { BowlFoodIcon, CloudFogIcon, CloudRainIcon, DropIcon, FanIcon, ListChecksIcon, MoonStarsIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentType } from "react";
 
 type IconProps = { weight?: "fill"; size?: number };
@@ -8,5 +8,7 @@ export function Glyph({ icon: Icon, tone = "plain" }: { icon: ComponentType<Icon
 }
 
 const JOB_ICONS: Record<string, ComponentType<IconProps>> = { water: DropIcon, ventilation: FanIcon, misting: CloudFogIcon, "feeding-plan": BowlFoodIcon };
-// The icon for a job, by its template; the farmer's own jobs get a checklist.
-export function jobIcon(templateId?: string | null) { return (templateId && JOB_ICONS[templateId]) || ListChecksIcon; }
+// The icon for a job, by its template; the farmer's own jobs get rain or a moon for those warnings, else a checklist.
+export function jobIcon(templateId?: string | null, when?: string | null) {
+  return (templateId && JOB_ICONS[templateId]) || (when === "rain" ? CloudRainIcon : when === "cold" ? MoonStarsIcon : ListChecksIcon);
+}

@@ -13,10 +13,12 @@ import { CHANGE_SCRIPT, HoldToSpeak, sendSpeech } from "./HoldToSpeak";
 import type { SpokenChange } from "../../core/voice";
 import { gradeLine, houseScore, type GradeLine } from "../../core/gradeCopy";
 import { NotifyButton, forgetPush } from "./NotifyButton";
+import { anyCondition, type Conditions } from "../../core/decide";
+import { weatherLines, weatherTitle } from "../../core/weatherCopy";
 
-type Run = { id: string; forecast_date: string; result: string | null; show_tasks: boolean | null; status: string; card_token: string | null;
+type Run = { id: string; forecast_date: string; result: string | null; show_tasks: boolean | null; conditions?: Conditions | null; status: string; card_token: string | null;
   verdict?: string | null; observed_max_c?: number | null; provider_errors?: { family: string; errorC: number }[] | null };
-type SavedTask = { label: string; deadlineLocal: string; metadata?: { templateId?: string | null; how?: string } };
+type SavedTask = { label: string; deadlineLocal: string; metadata?: { templateId?: string | null; how?: string; when?: "rain" | "cold" } };
 type Settings = Omit<HouseInput, "tasks"> & { tasks: SavedTask[]; marginC?: number; name?: string | null; slug?: string | null };
 const HOUSE_NAMES: Record<string, string> = { open_sided: "Open-sided", controlled: "Closed", other: "Something else" };
 
@@ -24,8 +26,11 @@ const HOUSE_NAMES: Record<string, string> = { open_sided: "Open-sided", controll
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
-// The focal line for a check, and the quiet sentence that explains it.
+// The focal line for a check, and the quiet sentence that explains it. On a night that is not hot,
+// rain or cold takes the title.
 function says(run: Run, limit: number): { title: string; line: string; hot: boolean } {
+  const weather = weatherTitle(run.conditions);
+  if (run.result === "quiet" && weather) return { title: weather, line: `Not too hot: both forecasts stay under ${limit} °C.`, hot: true };
   switch (run.result) {
     case "heat_job": return { title: "Hot day tomorrow", line: `The forecast reaches your ${limit} °C limit, so tonight's jobs are ready.`, hot: true };
     case "quiet": return { title: "Not too hot tomorrow", line: `Both forecasts stay under ${limit} °C. Nothing to do tonight.`, hot: false };
@@ -126,11 +131,14 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
   const town = townById(s.town)?.name ?? s.town;
   const latest = runs[0];
   const now = latest ? says(latest, s.thresholdC) : null;
-  const tasks = s.tasks.map((t) => ({ label: t.label, deadlineLocal: t.deadlineLocal, templateId: t.metadata?.templateId ?? undefined, how: t.metadata?.how }));
-  const initial: HouseInput = { town: s.town, houseType: s.houseType, thresholdC: s.thresholdC, leadHours: s.leadHours, capRunUsdc: s.capRunUsdc, capDayUsdc: s.capDayUsdc, tasks };
-  const cardLink = latest?.card_token && latest.show_tasks ? `/c/${latest.card_token}` : null;
+  const tasks = s.tasks.map((t) => ({ label: t.label, deadlineLocal: t.deadlineLocal, templateId: t.metadata?.templateId ?? undefined, how: t.metadata?.how, when: t.metadata?.when }));
+  const initial: HouseInput = { town: s.town, houseType: s.houseType, thresholdC: s.thresholdC, leadHours: s.leadHours, rainOn: s.rainOn ?? false, coldBelowC: s.coldBelowC ?? null, capRunUsdc: s.capRunUsdc, capDayUsdc: s.capDayUsdc, tasks };
+  const hasJobs = (r: Run) => Boolean(r.card_token && (r.show_tasks || anyCondition(r.conditions)));
+  const cardLink = latest && hasJobs(latest) ? `/c/${latest.card_token}` : null;
   // The newest card that has jobs on it, for sending to workers even after a quiet night.
-  const lastJobs = runs.find((r) => r.card_token && r.show_tasks);
+  const lastJobs = runs.find(hasJobs);
+  const extra = latest ? weatherLines(latest.conditions, s.coldBelowC) : [];
+  const warns = [`warns at ${s.thresholdC}\u00a0°C`, s.rainOn && "rain", s.coldBelowC != null && `nights below ${s.coldBelowC}\u00a0°C`].filter(Boolean).join(", ");
   const lastGraded = runs.map((run) => ({ run, line: gradeLine(run.verdict, run.observed_max_c) })).find((x): x is { run: Run; line: GradeLine } => x.line !== null);
   const score = houseScore(runs);
   const houseLink = () => (slug ? `${window.location.origin}/h/${slug}` : window.location.href);
@@ -174,8 +182,8 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
       if (next.tasks.some((t) => !t.deadlineLocal)) return setStatus({ kind: "error", title: "That job needs a time", line: `Rexion heard “${heard}”. Say the job again with a time, like “by 5:30 in the morning”.` });
       const apply = async () => {
         setStatus({ kind: "loading", title: "Saving your changes" });
-        const body = { town: next.town, houseType: next.houseType, thresholdC: next.thresholdC, marginC: s.marginC ?? 3, leadHours: next.leadHours, capRunUsdc: s.capRunUsdc, capDayUsdc: s.capDayUsdc, confirmed: true,
-          tasks: next.tasks.map((t) => ({ label: t.label, deadlineLocal: t.deadlineLocal, ...(t.templateId ? { templateId: t.templateId } : {}), ...(t.templateId === "misting" ? { equipmentConfirmed: true } : {}), ...(t.how ? { how: t.how } : {}) })) };
+        const body = { town: next.town, houseType: next.houseType, thresholdC: next.thresholdC, marginC: s.marginC ?? 3, leadHours: next.leadHours, rainOn: s.rainOn ?? false, coldBelowC: s.coldBelowC ?? null, capRunUsdc: s.capRunUsdc, capDayUsdc: s.capDayUsdc, confirmed: true,
+          tasks: next.tasks.map((t) => ({ label: t.label, deadlineLocal: t.deadlineLocal, ...(t.templateId ? { templateId: t.templateId } : {}), ...(t.templateId === "misting" ? { equipmentConfirmed: true } : {}), ...(t.how ? { how: t.how } : {}), ...(t.when && t.when !== "heat" ? { when: t.when } : {}) })) };
         const err = await save(body, true);
         setStatus(err ? { kind: "error", title: "Your changes could not be saved", line: err } : { kind: "success", title: "Changes saved", line: "The next check uses your new settings." });
       };
@@ -226,13 +234,14 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
             <img className="ap-egg-top hm-egg" src="/egg-whole.webp" alt="" width={61} height={80} aria-hidden="true" />
             <div className="ap-head">
               <h1 className="ap-title hm-title">{greeting()}, {s.name ?? town}</h1>
-              <p className="ap-sub">{town} · warns at {s.thresholdC}&nbsp;°C</p>
+              <p className="ap-sub">{town} · {warns}</p>
             </div>
 
             <section className={`ap-status-card hm-status${now?.hot ? " is-hot" : ""}`} aria-label="Latest check">
               <p className="ap-label">{latest ? `Latest check · ${day(latest.forecast_date)}` : "Latest check"}</p>
               <p className="ap-status-head">{now ? now.title : "No check yet"}</p>
               <p className="ap-sub">{now ? now.line : "The first check runs at 9 pm."}</p>
+              {extra.map((w) => <p key={w.kind} className="ap-sub hm-extra">{latest?.result !== "quiet" && <b>{w.title}. </b>}{w.line}</p>)}
               {lastGraded && <p className="hm-last"><span className="hm-last-day">{day(lastGraded.run.forecast_date)}:</span> <Graded g={lastGraded.line} /></p>}
             </section>
 
@@ -250,10 +259,10 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
               <button type="button" className="hm-act" onClick={sendCard}>
                 <span className="jd-icon hm-act-icon" aria-hidden="true"><PaperPlaneTiltIcon weight="fill" size={22} /></span>
                 <span className="hm-act-t">Send to a worker</span>
-                <span className="hm-act-s">{!lastJobs ? "Ready after a hot-day check" : lastJobs === latest ? "Share tonight\u2019s cards on WhatsApp" : `Share the last cards, ${day(lastJobs.forecast_date)}`}</span>
+                <span className="hm-act-s">{!lastJobs ? "Ready after a check that finds jobs" : lastJobs === latest ? "Share tonight\u2019s cards on WhatsApp" : `Share the last cards, ${day(lastJobs.forecast_date)}`}</span>
               </button>
             </div>
-            {key && <div className="hm-notify"><NotifyButton path={`/api/houses/${id}/push`} auth={key} storeKey={`rexion-push:farmer:${id}`} offLabel="Tell me on this phone when tomorrow is hot" onLabel="This phone gets a message on hot evenings" /></div>}
+            {key && <div className="hm-notify"><NotifyButton path={`/api/houses/${id}/push`} auth={key} storeKey={`rexion-push:farmer:${id}`} offLabel={s.rainOn || s.coldBelowC != null ? "Tell me on this phone when tomorrow needs jobs" : "Tell me on this phone when tomorrow is hot"} onLabel={s.rainOn || s.coldBelowC != null ? "This phone gets a message when there are jobs" : "This phone gets a message on hot evenings"} /></div>}
           </>)}
         </div>
         {!editing && (

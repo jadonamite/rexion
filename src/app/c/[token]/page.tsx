@@ -9,6 +9,8 @@ import { ShareButton } from "../../../ui/app/ShareButton";
 import { JobDeck } from "../../../ui/app/JobDeck";
 import { NotifyButton } from "../../../ui/app/NotifyButton";
 import { JOB_HOW } from "../../../core/jobHow";
+import { firedKinds, jobWhen } from "../../../core/decide";
+import { RAIN_RULE, WHEN_LABEL, weatherLines } from "../../../core/weatherCopy";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Job card · Rexion", robots: { index: false, follow: false } };
@@ -28,17 +30,25 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
   const card = await makeDatabase(databaseUrl()).cardForToken(token);
   if (!card) notFound();
   const town = townById(card.town)?.name ?? card.town;
-  const showTasks = Boolean(card.showTasks);
+  const heatJobs = Boolean(card.showTasks);
+  const fired = firedKinds(heatJobs, card.conditions);
+  // Only the jobs whose warning fired; a card can mix heat, rain and cold night jobs.
+  const tasks = card.tasks.filter(t => fired.has(jobWhen(t.metadata)));
+  const showTasks = fired.size > 0;
+  const mixed = new Set(tasks.map(t => jobWhen(t.metadata))).size > 1;
   const temps = card.purchases.filter(p => p.usable && p.temp_max_c !== null).map(p => Number(p.temp_max_c));
   const high = temps.length ? Math.max(...temps) : null;
+  const lows = card.purchases.filter(p => p.usable && p.temp_min_c !== null).map(p => Number(p.temp_min_c));
+  const low = card.conditions.cold && lows.length ? Math.min(...lows) : null;
+  const weather = weatherLines(card.conditions, card.coldBelowC);
   const threshold = Number(card.thresholdC);
   const base = process.env.TELEGRAPH_BASE_URL?.replace(/\/$/, "");
   const signal = (hash: unknown) => (typeof hash === "string" && base ? `${base}/engine/v1/signal/${hash}` : null);
   const paid = card.purchases.filter(p => Number(p.cost_usdc) > 0);
   const graded = card.grade ? gradeLine(card.grade.verdict, card.grade.observedC) : null;
-  const sources = [...new Map(card.tasks.flatMap(t => t.metadata?.sources ?? []).map(s => [s.id, s])).values()];
+  const sources = [...new Map(tasks.flatMap(t => t.metadata?.sources ?? []).map(s => [s.id, s])).values()];
 
-  const why = card.result === "heat_job"
+  const heatWhy = card.result === "heat_job"
     ? `Your heat line is ${temp(threshold)} °C, so get these jobs done before the heat.`
     : card.result === "check_disagree"
       ? showTasks
@@ -46,21 +56,32 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
         : `The two forecasts are too far apart to trust either. Check the weather yourself in the morning.`
       : card.result === "check_cap"
         ? "Rexion reached its spending limit before it had both forecasts. Check the weather yourself in the morning."
-        : "Rexion could not get two usable forecasts. Check the weather yourself in the morning.";
+        : card.result === "quiet"
+          ? `Both forecasts stay under your ${temp(threshold)} °C heat line.`
+          : "Rexion could not get two usable forecasts. Check the weather yourself in the morning.";
+  const why = [heatWhy, ...weather.map(w => w.line), card.conditions.rain ? RAIN_RULE : null].filter(Boolean).join(" ");
 
   return (
     <AppShell>
       <div className="ap-head">
         <h1 className={`ap-title${showTasks ? " is-hot" : ""}`}>{showTasks ? "Jobs for tomorrow" : "Check the weather"}</h1>
-        <p className="ap-sub">{town}, {day(card.forecastDate)}{high !== null ? `, up to ${temp(high)} °C` : ""}</p>
+        <p className="ap-sub">{town}, {day(card.forecastDate)}{high !== null ? `, up to ${temp(high)} °C` : ""}{low !== null ? `, down to ${temp(low)} °C at night` : ""}</p>
       </div>
+      {weather.length > 0 && (
+        <ul className="ap-reasons">
+          {heatJobs && <li><b>Hot day.</b> Up to {high !== null ? temp(high) : temp(threshold)} °C tomorrow.</li>}
+          {weather.map(w => <li key={w.kind}><b>{w.title}.</b> {w.line}</li>)}
+        </ul>
+      )}
 
       {showTasks && (
         <div className="ap-group">
-          <JobDeck token={token} done={card.done} tasks={card.tasks.map(t => ({
+          {tasks.length === 0 && <p className="ap-hint st-center">No jobs are set for this. Add them in your house settings.</p>}
+          {tasks.length > 0 && <JobDeck token={token} done={card.done} tasks={tasks.map(t => ({
             position: t.position, label: t.label, deadlineLocal: t.deadlineLocal, condition: t.metadata?.condition ?? null, templateId: t.metadata?.templateId ?? null,
             how: t.metadata?.how ?? null, guide: t.metadata?.templateId ? JOB_HOW[t.metadata.templateId] ?? null : null, source: t.metadata?.sources?.[0]?.title ?? null,
-          }))} />
+            tag: mixed ? WHEN_LABEL[jobWhen(t.metadata)] : null, when: jobWhen(t.metadata),
+          }))} />}
           <div className="ap-actions">
             <ShareButton title={`Rexion job card for ${town}`} text={`Jobs for ${day(card.forecastDate)} in ${town}`} />
             <NotifyButton path={`/api/cards/${token}/push`} storeKey={`rexion-push:worker:${card.houseId}`} offLabel="Tell me on this phone when there are new jobs" onLabel="This phone gets the next cards" />
@@ -87,7 +108,7 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
                 return (
                   <li className="ap-row" key={i}>
                     <span className="ap-row-t">{who?.name ?? String(p.miner_slug)}, {MODEL[String(p.family)] ?? String(p.family)}
-                      <span className="ap-row-s">{usdc(p.cost_usdc)} USDC{typeof p.receipt_hash === "string" ? `, receipt ${p.receipt_hash.slice(0, 10)}…` : ""}{link && <>, <a href={link} target="_blank" rel="noopener noreferrer">public record</a></>}</span>
+                      <span className="ap-row-s">{p.usable && p.temp_min_c !== null ? `Night ${temp(Number(p.temp_min_c))} °C, ` : ""}{p.usable && p.rain !== null ? (p.rain ? "rain, " : "no rain, ") : ""}{usdc(p.cost_usdc)} USDC{typeof p.receipt_hash === "string" ? `, receipt ${p.receipt_hash.slice(0, 10)}…` : ""}{link && <>, <a href={link} target="_blank" rel="noopener noreferrer">public record</a></>}</span>
                     </span>
                     <span className="ap-row-v">{p.usable && p.temp_max_c !== null ? `${temp(Number(p.temp_max_c))} °C` : "Not used"}</span>
                   </li>

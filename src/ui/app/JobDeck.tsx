@@ -107,7 +107,7 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
     </div>
   );
 
-  const Icon = jobIcon(top.templateId);
+  const Icon = jobIcon(top.templateId, top.when);
   const n = tasks.findIndex((t) => t.position === top.position) + 1;
   return (
     <div className="jd">
@@ -123,7 +123,7 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
           role="group" aria-roledescription="job card" aria-label={`Job ${n} of ${tasks.length}: ${top.label}, by ${top.deadlineLocal}`}>
           <div className={`jd-flip${flipped ? " is-flipped" : ""}`}>
             <div className="jd-face jd-front" aria-hidden={flipped}>
-              <div className="jd-rule"><span>Job {n} of {tasks.length}</span>{voice && <SpeakButton talking={talking} onClick={readAloud} />}</div>
+              <div className="jd-rule"><span>Job {n} of {tasks.length}{top.tag ? ` · ${top.tag}` : ""}</span>{voice && <SpeakButton talking={talking} onClick={readAloud} />}</div>
               <span className="jd-icon" aria-hidden="true"><Icon weight="fill" size={34} /></span>
               <span className="jd-due">By {top.deadlineLocal}</span>
               <p className="jd-label">{top.label}</p>

@@ -18,6 +18,18 @@ describe("evening notifications", () => {
     expect(m.worker).toBeNull();
   });
 });
+describe("rain and cold messages", () => {
+  it("makes its own message on a night that is not hot", () => {
+    const m = pushMessages({ ...base, result: "quiet", showTasks: false, cardToken: "b".repeat(48), conditions: { rain: "both" } });
+    expect(m.farmer?.title).toBe("Rain tomorrow in Ilorin");
+    expect(m.worker?.body).toBe("Rain is forecast in Ilorin. Open the cards to see what to do and by when.");
+  });
+  it("adds a line to the heat message", () => {
+    const m = pushMessages({ ...base, result: "heat_job", showTasks: true, cardToken: "b".repeat(48), conditions: { cold: "one" } });
+    expect(m.farmer?.title).toBe("Hot day tomorrow in Ilorin");
+    expect(m.farmer?.body).toMatch(/A cold night is forecast too\.$/);
+  });
+});
 describe("subscriptions", () => {
   it("accepts a browser subscription and refuses anything else", () => {
     const ok = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: "BNc-x_1", auth: "tBH_q" } };

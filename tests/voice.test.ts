@@ -4,15 +4,22 @@ import { cleanJob, cleanSetup } from "../src/core/voice";
 test("spoken setup keeps only values the form accepts", () => {
   const s = cleanSetup({ name: "mama bisi poultry", town: "Ibadan", houseType: "open_sided", thresholdC: 35, leadHours: "6",
     jobs: [{ kind: "water", label: "fill the drinkers", time: "6:00" }, { kind: "cooking", label: "check diesel", time: "25:00" }, { label: "" }] });
-  expect(s).toEqual({ name: "Mama Bisi Poultry", town: "ibadan", houseType: "open_sided", thresholdC: 35, leadHours: 6,
-    jobs: [{ kind: "water", label: "Fill the drinkers", time: "06:00" }, { kind: "other", label: "Check diesel", time: null }] });
+  expect(s).toEqual({ name: "Mama Bisi Poultry", town: "ibadan", houseType: "open_sided", thresholdC: 35, leadHours: 6, rainOn: null, coldBelowC: null,
+    jobs: [{ kind: "water", label: "Fill the drinkers", time: "06:00", when: "heat" }, { kind: "other", label: "Check diesel", time: null, when: "heat" }] });
 });
 test("anything unclear is left empty", () => {
   expect(cleanSetup({ town: "Lisbon", houseType: "barn", thresholdC: 90, leadHours: 40, jobs: "water" }))
-    .toEqual({ name: null, town: null, houseType: null, thresholdC: null, leadHours: null, jobs: [] });
+    .toEqual({ name: null, town: null, houseType: null, thresholdC: null, leadHours: null, rainOn: null, coldBelowC: null, jobs: [] });
   expect(cleanSetup(null).jobs).toEqual([]);
-  expect(cleanJob({ label: "check the generator", time: "5:30" })).toEqual({ label: "Check the generator", time: "05:30" });
-  expect(cleanJob({ time: "05:30" })).toEqual({ label: null, time: "05:30" });
+  expect(cleanJob({ label: "check the generator", time: "5:30" })).toEqual({ label: "Check the generator", time: "05:30", when: "heat" });
+  expect(cleanJob({ time: "05:30" })).toEqual({ label: null, time: "05:30", when: "heat" });
+  expect(cleanJob({ label: "cover the feed", time: "7:00", when: "rain" }).when).toBe("rain");
+  expect(cleanJob({ label: "x", when: "flood" }).when).toBe("heat");
+});
+test("spoken rain and cold settings", () => {
+  const s = cleanSetup({ rainOn: true, coldBelowC: "17", jobs: [{ kind: "other", label: "cover the feed", time: "07:00", when: "rain" }] });
+  expect(s).toMatchObject({ rainOn: true, coldBelowC: 17, jobs: [{ when: "rain" }] });
+  expect(cleanSetup({ rainOn: "yes", coldBelowC: 50 })).toMatchObject({ rainOn: null, coldBelowC: null });
 });
 
 test("a spoken change keeps only edits that point at a real job", async () => {
