@@ -13,7 +13,8 @@ function keyBytes(b64: string) {
   const s = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
-async function registration() { return navigator.serviceWorker.register("/sw.js"); }
+// Waits until the worker is active: subscribing before that fails on a phone's first visit.
+async function registration() { await navigator.serviceWorker.register("/sw.js"); return navigator.serviceWorker.ready; }
 
 async function send(path: string, auth: string | undefined, method: "POST" | "DELETE", sub: PushSubscription) {
   const res = await fetch(path, { method, headers: { "content-type": "application/json", ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, body: JSON.stringify(sub.toJSON()) });
@@ -52,7 +53,7 @@ export function NotifyButton({ path, auth, storeKey, offLabel, onLabel }: { path
       const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }));
       await send(path, auth, "POST", sub);
       store.set(storeKey, "1"); setState("on");
-    } catch { setError("That did not work. Check your connection and try again."); setState("off"); }
+    } catch (e) { console.error("Rexion messages:", e); setError("That did not work. Check your connection and try again."); setState("off"); }
   }
   async function turnOff() {
     setError(null); setState("busy");

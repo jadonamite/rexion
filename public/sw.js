@@ -1,3 +1,7 @@
+// Take over straight away, so the first visit can subscribe without a reload.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
 // Shows Rexion's evening message and opens the house or the job card when it is tapped.
 self.addEventListener("push", (event) => {
   let m = {};
