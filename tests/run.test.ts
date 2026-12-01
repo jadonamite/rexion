@@ -84,3 +84,13 @@ test("each buy reserves the miner's listed price and passes it as the payment li
   expect(vi.mocked(store.reserve).mock.calls).toEqual([["run",10000n],["run",10000n]]);
   expect(buy.mock.calls.map(c=>c[2])).toEqual([10000n,10000n]);
 });
+
+test("rain makes a card on a night that is not hot, and the decision carries it",async()=>{
+  const {deps,store}=setup(); const result=await runHouse({...house,thresholdC:36,rainOn:true,coldBelowC:20},deps);
+  expect(result.result).toBe("quiet"); expect(result.cardToken).toMatch(/^[a-f0-9]{48}$/);
+  expect(vi.mocked(store.completeRun).mock.calls[0][1]).toMatchObject({ result:"quiet",showTasks:false,conditions:{ cold:"both" } });
+});
+test("a house without rain or cold settings runs as before",async()=>{
+  const {deps,store}=setup(); await runHouse({...house,thresholdC:36},deps);
+  expect(vi.mocked(store.completeRun).mock.calls[0][1]).toMatchObject({ result:"quiet",conditions:{} });
+});

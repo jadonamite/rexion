@@ -48,3 +48,15 @@ test("keeps a farm's own how-to for a job and rejects an oversized one",()=>{
  expect(parseHouseSettings(valid).tasks[0].metadata.how).toBeUndefined();
  expect(()=>parseHouseSettings({...valid,tasks:[{label:"Water",deadlineLocal:"08:00",how:"x".repeat(501)}]})).toThrow();
 });
+
+test("rain and cold jobs need their warning switched on",()=>{
+ const old=parseHouseSettings(valid);
+ expect(old).toMatchObject({rainOn:false,coldBelowC:null}); expect(old.tasks[0].metadata.when).toBeUndefined();
+ const s=parseHouseSettings({...valid,rainOn:true,coldBelowC:18,tasks:[{label:"Cover the feed",deadlineLocal:"08:00",when:"rain"},{label:"Close the curtains",deadlineLocal:"09:00",when:"cold"},{label:"Water",deadlineLocal:"10:00",when:"heat"}]});
+ expect(s.tasks.map(t=>t.metadata.when)).toEqual(["rain","cold",undefined]);
+ expect(()=>parseHouseSettings({...valid,tasks:[{label:"Cover",deadlineLocal:"08:00",when:"rain"}]})).toThrow(/rain warnings/);
+ expect(()=>parseHouseSettings({...valid,tasks:[{label:"Close",deadlineLocal:"08:00",when:"cold"}]})).toThrow(/cold night limit/);
+ expect(()=>parseHouseSettings({...valid,tasks:[{label:"x",deadlineLocal:"08:00",when:"snow"}]})).toThrow();
+ expect(()=>parseHouseSettings({...valid,rainOn:"yes"})).toThrow();
+ expect(()=>parseHouseSettings({...valid,coldBelowC:41})).toThrow();
+});

@@ -1,13 +1,15 @@
 import { randomBytes } from "node:crypto";
 import type { TaskProvenance } from "./houses";
-import { decide, type Decision, type Forecast } from "./decide";
+import { anyCondition, decide, decideConditions, type Conditions, type Decision, type Forecast } from "./decide";
 import { townById } from "./towns";
 import { TOWN_CENTRES } from "./town-centres";
 import { forecastRequest, tomorrowLagos, validateForecast, type Model, type NativeRequest, type ValidatedForecast } from "../telegraph/intents";
 import type { Miner } from "../telegraph/miners";
 import type { AskResult } from "../telegraph/client";
 
-export type House = { id: string; operatorId: string; town: string; thresholdC: number; marginC: number; leadHours: number; tasks: { label: string; deadlineLocal: string; position: number; metadata?: TaskProvenance }[] };
+// rainOn and coldBelowC are absent on houses saved before rain and cold warnings existed.
+export type House = { id: string; operatorId: string; town: string; thresholdC: number; marginC: number; leadHours: number; rainOn?: boolean; coldBelowC?: number | null; tasks: { label: string; deadlineLocal: string; position: number; metadata?: TaskProvenance }[] };
+export type RunDecision = Decision & { conditions: Conditions };
 export type PurchaseStart = { runId: string; town: string; targetDate: string; miner: Miner; request: NativeRequest; reservationId: string };
 export type PurchaseFinish = { response?: AskResult; forecast: ValidatedForecast; cost: bigint };
 export interface RunStore {
@@ -17,7 +19,7 @@ export interface RunStore {
   release(reservationId: string): Promise<void>;
   startPurchase(purchase: PurchaseStart): Promise<string>;
   finishPurchase(id: string, purchase: PurchaseFinish): Promise<void>;
-  completeRun(id: string, decision: Decision, cost: bigint, cardToken: string | null): Promise<void>;
+  completeRun(id: string, decision: RunDecision, cost: bigint, cardToken: string | null): Promise<void>;
   failRun(id: string, reason: string): Promise<void>;
 }
 export type RunDependencies = { store: RunStore; miners: () => Promise<Miner[]>; buy: (miner: Miner, request: NativeRequest, maxAmount: bigint) => Promise<AskResult>; maxPerCall: bigint; now?: () => Date };
@@ -107,12 +109,12 @@ export async function runHouse(house: House, deps: RunDependencies) {
       await deps.store.failRun(runId, "payment_unconfirmed");
       return { runId, result: "check_no_forecast" as const, cardToken: null };
     }
-    const decision = decide(house.thresholdC, house.marginC, results[0], results[1]);
-    if (decision.showTasks && !leadTimeHolds(house, targetDate, clock())) {
+    const decision: RunDecision = { ...decide(house.thresholdC, house.marginC, results[0], results[1]), conditions: decideConditions(house, results[0], results[1]) };
+    if ((decision.showTasks || anyCondition(decision.conditions)) && !leadTimeHolds(house, targetDate, clock())) {
       await deps.store.failRun(runId, "insufficient_lead_time");
       return { runId, result: "check_no_forecast" as const, cardToken: null };
     }
-    const cardToken = decision.result === "quiet" ? null : randomBytes(24).toString("hex");
+    const cardToken = decision.result === "quiet" && !anyCondition(decision.conditions) ? null : randomBytes(24).toString("hex");
     await deps.store.completeRun(runId, decision, total, cardToken);
     return { runId, ...decision, cardToken };
   } catch {

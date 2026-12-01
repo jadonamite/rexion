@@ -47,6 +47,20 @@ export function assertPrivateRequest(request: unknown, town: Town, centre?: Cent
   if (!same(request, expected)) throw new Error("Request contains unapproved location or fields");
 }
 
+// 7Timer civil weather words that mean rain falls that day.
+export const GFS_RAIN = new Set(["lightrain", "oshower", "ishower", "rain", "rainsnow", "ts", "tsrain"]);
+// MET Norway gives no rain chance for Nigeria, but it gives the day's total. 1 mm or more is a rain day;
+// a published chance of 60% or more also counts. Null when neither is complete.
+export const RAIN_DAY_MM = 1, RAIN_CHANCE_PCT = 60;
+function ecmwfRain(result: Record<string, unknown>): boolean | null {
+  const p = record(result.precipitation);
+  const pct = result.precipitation_probability_pct;
+  if (typeof pct === "number" && Number.isFinite(pct) && pct >= RAIN_CHANCE_PCT) return true;
+  const mm = p?.complete === true ? p.amount_mm : undefined;
+  if (typeof mm === "number" && Number.isFinite(mm) && mm >= 0) return mm >= RAIN_DAY_MM;
+  return typeof pct === "number" && Number.isFinite(pct) ? false : null;
+}
+
 export function validateForecast(input: {
   model: Model; town: Town; centre?: Centre; request: unknown; status: number; body: unknown; purchasedAt: Date;
 }): ValidatedForecast {
@@ -60,7 +74,7 @@ export function validateForecast(input: {
   const result = record(body.result);
   if (!result || body.result_shape !== "raw") return fail("raw_shape");
   const targetDate = tomorrowLagos(input.purchasedAt);
-  let max: unknown, issued: unknown;
+  let max: unknown, min: unknown, issued: unknown, rain: boolean | null = null;
   if (input.model === "ecmwf") {
     if (!locationMatches(input.town, result.location)) return fail("wrong_place");
     const window = lagosWindow(targetDate);
@@ -68,12 +82,17 @@ export function validateForecast(input: {
     if (result.timezone !== "Africa/Lagos" || Date.parse(String(result.window_start)) !== Date.parse(window.start) || Date.parse(String(result.window_end)) !== Date.parse(window.end) || coverage?.complete !== true) return fail("wrong_date");
     if (result.source !== "MET Norway locationforecast") return fail("raw_shape");
     max = result.temp_max_c;
+    min = result.temp_min_c;
+    rain = ecmwfRain(result);
     issued = result.model_updated_at;
   } else {
     if (result.product !== "civillight" || !Array.isArray(result.dataseries)) return fail("raw_shape");
     const days = result.dataseries.map(record).filter(d => String(d?.date) === targetDate.replaceAll("-", ""));
     if (days.length !== 1) return fail("wrong_date");
     max = record(days[0]?.temp2m)?.max;
+    min = record(days[0]?.temp2m)?.min;
+    const weather = days[0]?.weather;
+    rain = typeof weather === "string" ? GFS_RAIN.has(weather) : null;
     const init = String(result.init);
     if (!/^\d{10}$/.test(init)) return fail("stale");
     issued = `${init.slice(0,4)}-${init.slice(4,6)}-${init.slice(6,8)}T${init.slice(8,10)}:00:00Z`;
@@ -82,5 +101,7 @@ export function validateForecast(input: {
   const issuedMs = typeof issued === "string" ? Date.parse(issued) : NaN;
   const age = input.purchasedAt.getTime() - issuedMs;
   if (!Number.isFinite(age) || age < 0 || age > MAX_MODEL_AGE_MS) return fail("stale");
-  return { usable: true, maxC: max, model: input.model, issuedAt: new Date(issuedMs).toISOString(), targetDate, approximate: input.model === "gfs" };
+  // A missing or odd low leaves cold unknown; it never makes the heat forecast unusable.
+  const minC = typeof min === "number" && Number.isFinite(min) && min >= -30 && min <= max ? min : null;
+  return { usable: true, maxC: max, minC, rain, model: input.model, issuedAt: new Date(issuedMs).toISOString(), targetDate, approximate: input.model === "gfs" };
 }

@@ -17,6 +17,24 @@ describe("native forecast proof", () => {
     expect(check("ecmwf",sky)).toMatchObject({ usable:true,maxC:33.1,targetDate:"2026-11-19",model:"ecmwf" });
     expect(check("gfs",timer)).toMatchObject({ usable:true,maxC:34,approximate:true,issuedAt:"2026-11-18T06:00:00.000Z" });
   });
+  test("reads the night low and rain from both models", () => {
+    expect(check("ecmwf",sky)).toMatchObject({ minC:19.8,rain:false });
+    expect(check("gfs",timer)).toMatchObject({ minC:18,rain:false });
+    const wet = structuredClone(sky); wet.body.result.precipitation.amount_mm = 4.5;
+    expect(check("ecmwf",wet)).toMatchObject({ usable:true,rain:true });
+    const chance = structuredClone(sky); (chance.body.result as Record<string,unknown>).precipitation_probability_pct = 70;
+    expect(check("ecmwf",chance)).toMatchObject({ rain:true });
+    const partial = structuredClone(sky); partial.body.result.precipitation.complete = false;
+    expect(check("ecmwf",partial)).toMatchObject({ usable:true,rain:null });
+    const storm = structuredClone(timer); storm.body.result.dataseries[1].weather = "ts";
+    expect(check("gfs",storm)).toMatchObject({ rain:true });
+  });
+  test("an odd night low leaves cold unknown and keeps the heat forecast", () => {
+    const f = structuredClone(sky); (f.body.result as Record<string,unknown>).temp_min_c = "cold";
+    expect(check("ecmwf",f)).toMatchObject({ usable:true,maxC:33.1,minC:null });
+    const g = structuredClone(timer); g.body.result.dataseries[1].temp2m.min = 99;
+    expect(check("gfs",g)).toMatchObject({ usable:true,minC:null });
+  });
   test("rolling intent summary is not proof of tomorrow", () => {
     expect(check("ecmwf",rolling).usable).toBe(false);
   });

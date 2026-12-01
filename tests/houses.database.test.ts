@@ -64,4 +64,35 @@ describeDatabase("house creation and editing",()=>{
    ]);
   }
  },30_000);
+ test("rain and cold settings round-trip, and a rain card ticks only rain jobs",async()=>{
+  const sql=neon(process.env.DATABASE_URL!); const db=makeDatabase(process.env.DATABASE_URL!);
+  let houseId:string|undefined;let owner:string|undefined;
+  try {
+   const wet={...settings,rainOn:true,coldBelowC:18,tasks:[{label:"Water",deadlineLocal:"08:00"},{label:"Cover the feed",deadlineLocal:"09:00",when:"rain"}]};
+   const created=await db.createHouse(wet,randomBytes(32).toString("hex"));houseId=created.id;
+   owner=String((await sql`SELECT operator_id FROM houses WHERE id=${houseId}`)[0].operator_id);
+   const saved=(await db.houseSettingsForToken(houseId,created.editToken))!;
+   expect(saved).toMatchObject({rainOn:true,coldBelowC:18});expect(saved.tasks[1].metadata.when).toBe("rain");
+   const house=(await db.houseForToken(houseId,created.editToken))!;
+   expect((await db.housesDueForRun("2099-01-01")).find(h=>h.id===houseId)).toMatchObject({rainOn:true,coldBelowC:18});
+   const run=await db.store.createRun(house,"2099-01-01",new Date());
+   const token="d".repeat(48);
+   await db.store.completeRun(run,{result:"quiet",showTasks:false,gapC:1,conditions:{rain:"one"}},0n,token);
+   const card=(await db.cardForToken(token))!;
+   expect(card.conditions).toEqual({rain:"one"});
+   expect(await db.setTaskDone(token,0,true)).toBe(false);
+   expect(await db.setTaskDone(token,1,true)).toBe(true);
+   expect((await db.houseRuns(houseId))[0].conditions).toEqual({rain:"one"});
+   expect(await db.updateHouse(houseId,created.editToken,{...settings})).toBe(true);
+   expect(await db.houseSettingsForToken(houseId,created.editToken)).toMatchObject({rainOn:false,coldBelowC:null});
+  } finally {
+   if(owner) await sql.transaction([
+    sql`DELETE FROM cards WHERE run_id IN (SELECT id FROM runs WHERE house_id=${houseId})`,
+    sql`DELETE FROM runs WHERE house_id=${houseId}`,
+    sql`DELETE FROM tasks WHERE house_id=${houseId}`,
+    sql`DELETE FROM houses WHERE id=${houseId}`,
+    sql`DELETE FROM operators WHERE id=${owner}`,
+   ]);
+  }
+ },30_000);
 });

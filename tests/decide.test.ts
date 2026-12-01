@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decide, type Forecast } from "../src/core/decide";
+import { decide, decideConditions, firedKinds, jobWhen, type Forecast } from "../src/core/decide";
 
 const ok = (maxC: number): Forecast => ({ usable: true, maxC });
 const bad = (reason: Extract<Forecast, { usable: false }>["reason"]): Forecast => ({ usable: false, reason });
@@ -55,5 +55,32 @@ describe("decide", () => {
           expect(a.usable && b.usable).toBe(true);
         }
       }
+  });
+});
+
+describe("rain and cold", () => {
+  const f = (maxC: number, minC: number | null, rain: boolean | null): Forecast => ({ usable: true, maxC, minC, rain });
+  const watch = { rainOn: true, coldBelowC: 18 };
+  it("says both when both forecasts agree, one when only one does", () => {
+    expect(decideConditions(watch, f(30, 17, true), f(31, 16, true))).toEqual({ rain: "both", cold: "both" });
+    expect(decideConditions(watch, f(30, 20, true), f(31, 17.9, false))).toEqual({ rain: "one", cold: "one" });
+    expect(decideConditions(watch, f(30, 18, null), f(31, 22, null))).toEqual({ cold: "one" });
+  });
+  it("stays silent when the farm did not ask, or nothing fires", () => {
+    expect(decideConditions({}, f(30, 10, true), f(31, 10, true))).toEqual({});
+    expect(decideConditions({ rainOn: false, coldBelowC: null }, f(30, 10, true), f(31, 10, true))).toEqual({});
+    expect(decideConditions(watch, f(30, 20, false), f(31, 21, false))).toEqual({});
+  });
+  it("uses the forecast that came back when the other failed", () => {
+    expect(decideConditions(watch, bad("error"), f(31, 15, true))).toEqual({ rain: "one", cold: "one" });
+    expect(decideConditions(watch, bad("error"), bad("cap_reached"))).toEqual({});
+  });
+  it("shows a job only when its warning fired; old jobs are heat jobs", () => {
+    expect([...firedKinds(true, {})]).toEqual(["heat"]);
+    expect([...firedKinds(false, { rain: "one" })]).toEqual(["rain"]);
+    expect([...firedKinds(true, { rain: "both", cold: "one" })]).toEqual(["heat", "rain", "cold"]);
+    expect(jobWhen(undefined)).toBe("heat");
+    expect(jobWhen({ when: "cold" })).toBe("cold");
+    expect(jobWhen({ when: "snow" })).toBe("heat");
   });
 });

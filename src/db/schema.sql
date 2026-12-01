@@ -192,3 +192,11 @@ CREATE TABLE push_subscriptions (
   UNIQUE (house_id, role, endpoint)
 );
 CREATE INDEX push_subscriptions_house ON push_subscriptions(house_id);
+
+-- Night low and rain from each forecast, and which rain or cold warnings a house wants.
+ALTER TABLE purchases ADD COLUMN temp_min_c double precision;
+ALTER TABLE purchases ADD COLUMN rain boolean;
+ALTER TABLE houses ADD COLUMN rain_on boolean NOT NULL DEFAULT false;
+ALTER TABLE houses ADD COLUMN cold_below_c double precision CHECK (cold_below_c IS NULL OR cold_below_c BETWEEN 0 AND 40);
+-- Rain and cold conditions that fired on a run: {"rain":"both"|"one","cold":"both"|"one"}.
+ALTER TABLE runs ADD COLUMN conditions jsonb NOT NULL DEFAULT '{}'::jsonb;

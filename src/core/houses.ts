@@ -12,6 +12,8 @@ export type TaskProvenance = {
   equipmentConfirmed?: boolean;
   // How this farm's workers do the job, in the farmer's own words.
   how?: string;
+  // Which warning the job is for; absent means a hot day.
+  when?: "rain" | "cold";
 };
 export type HouseTask = { label: string; deadlineLocal: string; position: number; metadata: TaskProvenance };
 export const customTaskProvenance = (): TaskProvenance => ({origin:"custom",templateId:null,sourceIds:[],sources:[],condition:null,guidance:null,sourceNote:"Farmer-written task."});
@@ -21,6 +23,8 @@ export type HouseSettings = {
   thresholdC: number;
   marginC: number;
   leadHours: number;
+  rainOn: boolean;
+  coldBelowC: number | null;
   capRunUsdc: string;
   capDayUsdc: string;
   tasks: HouseTask[];
@@ -62,7 +66,7 @@ export function scheduledLeadHours(deadlineLocal: string): number {
 }
 export function parseHouseSettings(input: unknown): HouseSettings {
   const v = object(input);
-  onlyKeys(v,["town","houseType","thresholdC","marginC","leadHours","capRunUsdc","capDayUsdc","tasks","confirmed"]);
+  onlyKeys(v,["town","houseType","thresholdC","marginC","leadHours","rainOn","coldBelowC","capRunUsdc","capDayUsdc","tasks","confirmed"]);
   if (v.confirmed !== true) throw new HouseValidationError("Review and confirm the tasks and times before saving.");
   const town = text(v.town,"Town",40);
   if (!townById(town)) throw new HouseValidationError("Choose a town from the list.");
@@ -71,12 +75,18 @@ export function parseHouseSettings(input: unknown): HouseSettings {
   const thresholdC = number(v.thresholdC,"Threshold",0,60);
   const marginC = number(v.marginC,"Disagreement margin",0,20);
   const leadHours = number(v.leadHours,"Lead time",0,48);
+  if (v.rainOn !== undefined && typeof v.rainOn !== "boolean") throw new HouseValidationError("Choose whether to be warned about rain.");
+  const rainOn = v.rainOn === true;
+  const coldBelowC = v.coldBelowC === undefined || v.coldBelowC === null ? null : number(v.coldBelowC,"Cold night limit",0,40);
   const capRunUsdc = amount(v.capRunUsdc,"Run cap"), capDayUsdc = amount(v.capDayUsdc,"Daily cap");
   if (BigInt(capDayUsdc) < BigInt(capRunUsdc)) throw new HouseValidationError("The daily cap must cover the run cap.");
   if (!Array.isArray(v.tasks) || v.tasks.length < 1 || v.tasks.length > 20) throw new HouseValidationError("Choose 1 to 20 tasks.");
   const tasks = v.tasks.map(value => {
     const task = object(value);
-    onlyKeys(task,["label","deadlineLocal","templateId","equipmentConfirmed","position","how"]);
+    onlyKeys(task,["label","deadlineLocal","templateId","equipmentConfirmed","position","how","when"]);
+    if (task.when !== undefined && task.when !== "heat" && task.when !== "rain" && task.when !== "cold") throw new HouseValidationError("Choose hot day, rain or cold night for each job.");
+    if (task.when === "rain" && !rainOn) throw new HouseValidationError("Turn on rain warnings before adding a rain job.");
+    if (task.when === "cold" && coldBelowC === null) throw new HouseValidationError("Set a cold night limit before adding a cold night job.");
     if (task.position !== undefined && (!Number.isSafeInteger(task.position) || Number(task.position) < 0 || Number(task.position) > 19)) throw new HouseValidationError("Invalid task position.");
     const label = text(task.label,"Task label",200);
     if (typeof task.deadlineLocal !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(task.deadlineLocal)) throw new HouseValidationError("Set a valid local time for each task.");
@@ -91,9 +101,10 @@ export function parseHouseSettings(input: unknown): HouseSettings {
       metadata = {origin:edited ? "farmer_edited" : "template",templateId:template.id,sourceIds:[...template.sourceIds],sources:template.sourceIds.map(id => ({id,...DEFAULT_SOURCES[id]})),condition:template.condition,guidance:template.guidance,sourceNote:edited ? "Task wording was edited by the farmer; sources describe the starting template." : "Preparation reminder adapted from the named sources.",...(template.id === "misting" ? {equipmentConfirmed:true} : {})};
     }
     if (task.how !== undefined && task.how !== null && task.how !== "") metadata = { ...metadata, how: text(task.how,"How the job is done",500) };
+    if (task.when === "rain" || task.when === "cold") metadata = { ...metadata, when: task.when };
     return { label, deadlineLocal: task.deadlineLocal, metadata };
   }).sort((a,b) => a.deadlineLocal.localeCompare(b.deadlineLocal)).map((task,position) => ({...task,position}));
-  return {town,houseType,thresholdC,marginC,leadHours,capRunUsdc,capDayUsdc,tasks};
+  return {town,houseType,thresholdC,marginC,leadHours,rainOn,coldBelowC,capRunUsdc,capDayUsdc,tasks};
 }
 
 export async function readHouseSettingsRequest(request: Request): Promise<unknown> {
