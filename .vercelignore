@@ -1,0 +1,5 @@
+workbench/
+tests/
+.playwright-mcp/
+.impeccable/
+.claude/
