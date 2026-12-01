@@ -19,7 +19,7 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
   }
   return (
     <>
-      <PillButton onClick={share} className="ap-wide" mark={<EggChip />}>Send to a worker</PillButton>
+      <PillButton onClick={share} variant="ghost" className="ap-wide" mark={<EggChip />}>Send to a worker</PillButton>
       <p className="ap-quiet" role="status" aria-live="polite">
         {state === "copied" ? "Link copied. Paste it into WhatsApp or a text message." : state === "failed" ? "Could not copy. Copy the address from the browser bar instead." : "Anyone with this link can open the card"}
       </p>

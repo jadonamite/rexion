@@ -5,7 +5,8 @@ import { makeDatabase } from "../../../db/queries";
 import { townById } from "../../../core/towns";
 import { AppShell } from "../../../ui/app/AppShell";
 import { ShareButton } from "../../../ui/app/ShareButton";
-import { JobList } from "../../../ui/app/JobList";
+import { JobDeck } from "../../../ui/app/JobDeck";
+import { JOB_HOW } from "../../../core/jobHow";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Job card · Rexion", robots: { index: false, follow: false } };
@@ -45,7 +46,7 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
         : "Rexion could not get two usable forecasts. Check the weather yourself in the morning.";
 
   return (
-    <AppShell art={showTasks ? "/film/d/b044.webp" : "/film/d/a060.webp"} artPosition="58% 55%">
+    <AppShell>
       <div className="ap-head">
         <h1 className={`ap-title${showTasks ? " is-hot" : ""}`}>{showTasks ? "Jobs for tomorrow" : "Check the weather"}</h1>
         <p className="ap-sub">{town}, {day(card.forecastDate)}{high !== null ? `, up to ${temp(high)} °C` : ""}</p>
@@ -53,7 +54,10 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
 
       {showTasks && (
         <div className="ap-group">
-          <JobList token={token} date={card.forecastDate} done={card.done} tasks={card.tasks.map(t => ({ position: t.position, label: t.label, deadlineLocal: t.deadlineLocal, condition: t.metadata?.condition ?? null, templateId: t.metadata?.templateId ?? null }))} />
+          <JobDeck token={token} done={card.done} tasks={card.tasks.map(t => ({
+            position: t.position, label: t.label, deadlineLocal: t.deadlineLocal, condition: t.metadata?.condition ?? null, templateId: t.metadata?.templateId ?? null,
+            how: t.metadata?.templateId ? JOB_HOW[t.metadata.templateId] ?? null : null, source: t.metadata?.sources?.[0]?.title ?? null,
+          }))} />
           <div className="ap-actions">
             <ShareButton title={`Rexion job card for ${town}`} text={`Jobs for ${day(card.forecastDate)} in ${town}`} />
           </div>
