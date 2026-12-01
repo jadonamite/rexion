@@ -6,16 +6,16 @@ import "../kit/select-menu.css";
 import "../kit/time-wheel.css";
 import "./app.css";
 
-// Product pages: a card with the content on the left and one film still beside it, then the logo strip.
-export function AppShell({ art, artPosition = "50% 60%", children }: { art: string; artPosition?: string; children: ReactNode }) {
+// Product pages: one centred card with the logo, a small egg, then the content, and the logo strip under it.
+export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="ap">
       <div className="ap-panel">
-        <div className="ap-side">
-          <AppHeader />
-          <main className="ap-main">{children}</main>
-        </div>
-        <figure className="ap-art" aria-hidden="true"><img src={art} alt="" style={{ objectPosition: artPosition }} /></figure>
+        <AppHeader />
+        <main className="ap-main">
+          <img className="ap-egg-top" src="/egg-whole.webp" alt="" width={61} height={80} aria-hidden="true" />
+          {children}
+        </main>
       </div>
       <AppFooter />
     </div>

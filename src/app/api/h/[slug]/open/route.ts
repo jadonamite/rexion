@@ -14,6 +14,6 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     const result = await makeDatabase(databaseUrl()).openHouse(slug, pin, clientHash(clientHashSecret(), clientAddress(request)));
     if (result.ok) return Response.json({ id: result.id, name: result.name, token: result.token }, { headers: { "Cache-Control": "no-store" } });
     if (result.locked) return Response.json({ error: "Too many wrong PINs. Try again in 15 minutes." }, { status: 429, headers: { "Retry-After": "900" } });
-    return Response.json({ error: "That PIN is not right." }, { status: 401 });
+    return Response.json({ error: "Check the four numbers and try again." }, { status: 401 });
   } catch { return Response.json({ error: "Could not open the house. Try again." }, { status: 503 }); }
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { HouseClient } from "./HouseClient";
 import { PinInput } from "./PinInput";
 import { AppLoader } from "./AppLoader";
+import { StatusModal } from "./StatusModal";
 import { forget, readSaved, save, type SavedHouse } from "./houseKey";
 
 // Opens a house by its name: straight in on a phone that has opened it before, otherwise ask for the PIN.
@@ -27,19 +28,20 @@ export function HouseByName({ slug }: { slug: string }) {
     try {
       const r = await fetch(`/api/h/${slug}/open`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: code }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { setError(d.error ?? "That PIN is not right."); setPin(""); setState("pin"); return; }
+      if (!r.ok) { setError(d.error ?? "Check the four numbers and try again."); setPin(""); setState("pin"); return; }
       const h = { id: d.id, token: d.token, name: d.name }; save(slug, h); setHouse(h); setState("open");
     } catch { setError("Could not open the house. Check your connection."); setState("pin"); }
   }
 
   if (state === "loading") return <AppLoader label="Opening your house" />;
   if (state === "missing") { window.location.reload(); return <AppLoader label="Opening" />; }
-  if (state === "open" && house) return <HouseClient id={house.id} token={house.token} slug={slug} onLocked={() => { forget(slug); setHouse(null); setState("pin"); }} />;
+  if (state === "open" && house) return <HouseClient id={house.id} token={house.token} slug={slug} onLocked={() => { forget(slug); setName(house.name ?? null); setHouse(null); setPin(""); setState("pin"); }} />;
   return (
     <>
       <div className="ap-head"><h1 className="ap-title">{name ?? "Your house"}</h1><p className="ap-sub">Enter your 4-digit PIN</p></div>
-      {state === "opening" ? <AppLoader label="Checking your PIN" /> : <PinInput value={pin} onChange={setPin} label="PIN" autoFocus onComplete={open} />}
-      {error && <p className="ap-error" role="alert">{error}</p>}
+      <PinInput value={pin} onChange={setPin} label="PIN" autoFocus onComplete={open} />
+      <StatusModal onClose={() => setError(null)}
+        status={state === "opening" ? { kind: "loading", title: "Checking your PIN" } : error ? { kind: "error", title: "That PIN did not work", line: error } : null} />
     </>
   );
 }

@@ -15,9 +15,9 @@ export default async function HouseLink({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   if (!validSlug(slug)) notFound();
   const house = await makeDatabase(databaseUrl()).houseBySlug(slug).catch(() => undefined);
-  if (house === null) return <Lost title="No house by that name" line="Check the spelling in the link, or set up a new house." />;
+  if (house === null) return <Lost title="There is nothing here" line="The link may be wrong or out of date." />;
   return (
-    <AppShell art="/film/d/b011.webp" artPosition="60% 60%">
+    <AppShell>
       <HouseByName slug={slug} />
     </AppShell>
   );

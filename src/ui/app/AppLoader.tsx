@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { markAt } from "../front/mark";
 
 // The mark building itself, on a loop, while a page or action is loading.
-export function AppLoader({ label }: { label: string }) {
+export function AppLoader({ label }: { label?: string }) {
+  const mid = `loader-ring-${useId().replace(/[^\w-]/g, "")}`;
   const x = useRef<SVGPathElement>(null), ring = useRef<SVGPathElement>(null), egg = useRef<SVGPathElement>(null);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,11 +21,11 @@ export function AppLoader({ label }: { label: string }) {
   return (
     <div className="ap-loader" role="status" aria-live="polite">
       <svg viewBox="0 0 1000 1000" aria-hidden="true">
-        <defs><mask id="loader-ring" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="3000" height="3000"><rect x="-1000" y="-1000" width="3000" height="3000" fill="white" /><path ref={ring} fill="black" /></mask></defs>
-        <path ref={x} className="ap-x" mask="url(#loader-ring)" />
+        <defs><mask id={mid} maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="3000" height="3000"><rect x="-1000" y="-1000" width="3000" height="3000" fill="white" /><path ref={ring} fill="black" /></mask></defs>
+        <path ref={x} className="ap-x" mask={`url(#${mid})`} />
         <path ref={egg} className="ap-egg" />
       </svg>
-      <p className="ap-quiet">{label}</p>
+      {label && <p className="ap-quiet">{label}</p>}
     </div>
   );
 }

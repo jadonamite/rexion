@@ -4,9 +4,10 @@ import { CopyIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr";
 import { SetupStepper } from "./SetupStepper";
 import { PillLink } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
+import { StatusModal } from "./StatusModal";
 import { save } from "./houseKey";
 
-// Creates the house, keeps its key on this phone, then shows the friendly link.
+// Creates the house, keeps its key on this phone, then shows the friendly link in a popup.
 export function SetupClient() {
   const [done, setDone] = useState<{ link: string; path: string; name: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -14,26 +15,27 @@ export function SetupClient() {
     try {
       const res = await fetch("/api/houses", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) return typeof data.error === "string" ? data.error : "Your house could not be saved. Try again.";
+      if (!res.ok) return typeof data.error === "string" ? data.error : "Try again in a minute.";
       save(data.slug, { id: data.id, token: data.editToken, name: data.name });
       setDone({ link: `${window.location.host}/h/${data.slug}`, path: `/h/${data.slug}`, name: data.name });
       return null;
-    } catch { return "Your house could not be saved. Check your connection and try again."; }
+    } catch { return "Check your connection and try again."; }
   }
-  if (done) return (
+  return (
     <>
-      <div className="ap-head">
-        <h1 className="ap-title">{done.name} is ready</h1>
-        <p className="ap-sub">Open it from this link on any phone, with your PIN</p>
-      </div>
-      <div className="ap-linkbox">
-        <span>{done.link}</span>
-        <button type="button" className="ap-icon" aria-label={copied ? "Link copied" : "Copy link"} onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}${done.path}`); setCopied(true); } catch { setCopied(false); } }}>
-          {copied ? <CheckIcon weight="bold" size={18} /> : <CopyIcon weight="fill" size={18} />}
-        </button>
-      </div>
-      <div className="ap-actions"><PillLink href={done.path} className="ap-wide" mark={<EggChip />}>Open my house</PillLink></div>
+      <SetupStepper submitLabel="Save my house" busyTitle="Saving your house" failTitle="Your house could not be saved" onSubmit={create} />
+      {/* No Close here: the only way on is into the new house. */}
+      <StatusModal onClose={() => { if (done) window.location.assign(done.path); }} status={done ? {
+        kind: "success", title: `${done.name} is ready`, line: "Open it from this link on any phone, with your PIN", actions: (<>
+          <div className="ap-linkbox ap-wide">
+            <span>{done.link}</span>
+            <button type="button" className="ap-icon" aria-label={copied ? "Link copied" : "Copy link"} onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}${done.path}`); setCopied(true); } catch { setCopied(false); } }}>
+              {copied ? <CheckIcon weight="bold" size={18} /> : <CopyIcon weight="fill" size={18} />}
+            </button>
+          </div>
+          <PillLink href={done.path} className="ap-wide" mark={<EggChip />}>Open my house</PillLink>
+        </>),
+      } : null} />
     </>
   );
-  return <SetupStepper submitLabel="Save my house" onSubmit={create} />;
 }

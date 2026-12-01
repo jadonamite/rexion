@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Set up your house · Rexion" };
 
 export default function Setup() {
   return (
-    <AppShell art="/film/d/a001.webp" artPosition="50% 55%">
+    <AppShell>
       <SetupClient />
     </AppShell>
   );
