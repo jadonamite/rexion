@@ -44,3 +44,9 @@ export function groqKey(env: Env = process.env): string {
   if (!env.GROQ_API_KEY) throw new Error("Missing configuration: GROQ_API_KEY");
   return env.GROQ_API_KEY;
 }
+
+// Keys that sign phone notifications. Without them, notifications are off.
+export function vapidKeys(env: Env = process.env): { publicKey: string; privateKey: string; subject: string } | null {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return null;
+  return { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT || "https://rexion.namite.xyz" };
+}

@@ -12,6 +12,7 @@ import { AppHeader } from "./AppHeader";
 import { CHANGE_SCRIPT, HoldToSpeak, sendSpeech } from "./HoldToSpeak";
 import type { SpokenChange } from "../../core/voice";
 import { gradeLine, houseScore, type GradeLine } from "../../core/gradeCopy";
+import { NotifyButton, forgetPush } from "./NotifyButton";
 
 type Run = { id: string; forecast_date: string; result: string | null; show_tasks: boolean | null; status: string; card_token: string | null;
   verdict?: string | null; observed_max_c?: number | null; provider_errors?: { family: string; errorC: number }[] | null };
@@ -187,7 +188,7 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
   }
 
   const logOut = () => setStatus({ kind: "success", title: `Log out of ${s.name ?? town}?`, line: "This phone will forget your house. To open it again, type its name and your PIN. To keep it on this phone but need the PIN, use Lock instead.", actions: (<>
-    <PillButton className="ap-wide" onClick={() => { setStatus(null); onLogout?.(); }} mark={<EggChip />}>Log out</PillButton>
+    <PillButton className="ap-wide" onClick={async () => { setStatus(null); await forgetPush(`/api/houses/${id}/push`, key ?? undefined, `rexion-push:farmer:${id}`); onLogout?.(); }} mark={<EggChip />}>Log out</PillButton>
     <button type="button" className="ap-link" onClick={() => setStatus(null)}>Stay logged in</button>
   </>) });
 
@@ -252,6 +253,7 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
                 <span className="hm-act-s">{!lastJobs ? "Ready after a hot-day check" : lastJobs === latest ? "Share tonight\u2019s cards on WhatsApp" : `Share the last cards, ${day(lastJobs.forecast_date)}`}</span>
               </button>
             </div>
+            {key && <div className="hm-notify"><NotifyButton path={`/api/houses/${id}/push`} auth={key} storeKey={`rexion-push:farmer:${id}`} offLabel="Tell me on this phone when tomorrow is hot" onLabel="This phone gets a message on hot evenings" /></div>}
           </>)}
         </div>
         {!editing && (

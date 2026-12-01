@@ -7,6 +7,7 @@ import { townById } from "../../../core/towns";
 import { AppShell } from "../../../ui/app/AppShell";
 import { ShareButton } from "../../../ui/app/ShareButton";
 import { JobDeck } from "../../../ui/app/JobDeck";
+import { NotifyButton } from "../../../ui/app/NotifyButton";
 import { JOB_HOW } from "../../../core/jobHow";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,7 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
           }))} />
           <div className="ap-actions">
             <ShareButton title={`Rexion job card for ${town}`} text={`Jobs for ${day(card.forecastDate)} in ${town}`} />
+            <NotifyButton path={`/api/cards/${token}/push`} storeKey={`rexion-push:worker:${card.houseId}`} offLabel="Tell me on this phone when there are new jobs" onLabel="This phone gets the next cards" />
           </div>
         </div>
       )}

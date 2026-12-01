@@ -130,13 +130,13 @@ export function makeDatabase(url: string) {
     return { ok: true, id, name: String(rows[0].name), token };
   }
   async function cardForToken(token: string) {
-    const rows = await query(`SELECT r.id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc,g.verdict,g.observed_max_c,g.obs_kind FROM cards c JOIN runs r ON r.id=c.run_id LEFT JOIN grades g ON g.run_id=r.id WHERE c.token=$1`,[token]);
+    const rows = await query(`SELECT r.id,r.house_id,to_char(r.forecast_date,'YYYY-MM-DD') AS forecast_date,r.status,r.result,r.show_tasks,r.house_snapshot,r.cost_usdc,g.verdict,g.observed_max_c,g.obs_kind FROM cards c JOIN runs r ON r.id=c.run_id LEFT JOIN grades g ON g.run_id=r.id WHERE c.token=$1`,[token]);
     if (!rows.length) return null;
     const purchases = await query(`SELECT miner_slug,family,model,model_issued_at,temp_max_c,usable,reason,cost_usdc,signal_hash,approximate,receipt_json->>'receipt_hash' AS receipt_hash FROM purchases WHERE run_id=$1 ORDER BY paid_at,id`,[rows[0].id]);
     // The public capability grants the preparation card, without the operator capability or identity.
     const snapshot = rows[0].house_snapshot as House;
     const done = await query(`SELECT position FROM card_task_done WHERE card_token=$1 ORDER BY position`,[token]);
-    return { id:rows[0].id,forecastDate:String(rows[0].forecast_date),status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,thresholdC:snapshot.thresholdC,marginC:snapshot.marginC,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases,done:done.map(r => Number(r.position)),grade:rows[0].verdict ? {verdict:String(rows[0].verdict),observedC:Number(rows[0].observed_max_c),obsKind:String(rows[0].obs_kind)} : null };
+    return { id:rows[0].id,houseId:String(rows[0].house_id),forecastDate:String(rows[0].forecast_date),status:rows[0].status,result:rows[0].result,showTasks:rows[0].show_tasks,costUsdc:rows[0].cost_usdc,town:snapshot.town,thresholdC:snapshot.thresholdC,marginC:snapshot.marginC,tasks:snapshot.tasks.map(t => ({...t,metadata:t.metadata ?? customTaskProvenance()})),purchases,done:done.map(r => Number(r.position)),grade:rows[0].verdict ? {verdict:String(rows[0].verdict),observedC:Number(rows[0].observed_max_c),obsKind:String(rows[0].obs_kind)} : null };
   }
   // Ticks or unticks one job on a card. False when the card does not exist or has no job at that position.
   async function setTaskDone(token: string, position: number, done: boolean): Promise<boolean> {
@@ -199,5 +199,27 @@ export function makeDatabase(url: string) {
     const rows = await query(`SELECT g.provider_errors,g.verdict,g.obs_kind FROM grades g`);
     return rows.flatMap(r => (r.provider_errors as import("../core/grade").ProviderError[]).map(e => ({...e,obsKind:String(r.obs_kind)})));
   }
-  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse };
+  // Phones that asked to be told about a house.
+  async function savePush(houseId: string, role: "farmer" | "worker", sub: { endpoint: string; keys: { p256dh: string; auth: string } }) {
+    await query(`INSERT INTO push_subscriptions(house_id,role,endpoint,p256dh,auth) VALUES($1,$2,$3,$4,$5)
+      ON CONFLICT (house_id,role,endpoint) DO UPDATE SET p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth`,[houseId,role,sub.endpoint,sub.keys.p256dh,sub.keys.auth]);
+  }
+  async function deletePush(houseId: string, role: "farmer" | "worker", endpoint: string) {
+    await query(`DELETE FROM push_subscriptions WHERE house_id=$1 AND role=$2 AND endpoint=$3`,[houseId,role,endpoint]);
+  }
+  async function dropPushEndpoint(endpoint: string) {
+    await query(`DELETE FROM push_subscriptions WHERE endpoint=$1`,[endpoint]);
+  }
+  async function pushTargets(houseId: string) {
+    const house = await query(`SELECT town,name,slug,threshold_c FROM houses WHERE id=$1`,[houseId]);
+    if (!house.length) return null;
+    const subs = await query(`SELECT role,endpoint,p256dh,auth FROM push_subscriptions WHERE house_id=$1`,[houseId]);
+    return { town:String(house[0].town), name:house[0].name ? String(house[0].name) : null, slug:house[0].slug ? String(house[0].slug) : null, thresholdC:Number(house[0].threshold_c),
+      subs: subs.map(r => ({ role:String(r.role) as "farmer" | "worker", endpoint:String(r.endpoint), keys:{ p256dh:String(r.p256dh), auth:String(r.auth) } })) };
+  }
+  async function houseIdForCard(token: string): Promise<string | null> {
+    const rows = await query(`SELECT r.house_id FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
+    return rows.length ? String(rows[0].house_id) : null;
+  }
+  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse, savePush, deletePush, dropPushEndpoint, pushTargets, houseIdForCard };
 }

@@ -5,6 +5,7 @@ import { makeDatabase } from "../../../../db/queries";
 import { makeTelegraph } from "../../../../telegraph/client";
 import { tomorrowLagos } from "../../../../telegraph/intents";
 import { listMiners, type Miner } from "../../../../telegraph/miners";
+import { notifyHouse } from "../../../../server/notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ export async function GET(request: Request) {
   for (const house of houses) {
     const result = await runHouse(house, { store: db.store, miners: () => (miners ??= listMiners(config.baseUrl)), buy: (miner, body, max) => telegraph.askMiner(miner.id, body, undefined, max), maxPerCall: config.maxPerCall });
     counts[result.result] = (counts[result.result] ?? 0) + 1;
+    // A failed notification never fails the check.
+    try { await notifyHouse(db, house.id, result); } catch { /* the house page still shows the result */ }
   }
   return Response.json({ houses: houses.length, results: counts }, { headers: { "Cache-Control": "no-store" } });
 }

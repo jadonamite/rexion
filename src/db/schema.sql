@@ -179,3 +179,16 @@ CREATE TABLE IF NOT EXISTS house_open_attempts (
 );
 CREATE INDEX IF NOT EXISTS house_open_attempts_house ON house_open_attempts(house_id, at);
 CREATE INDEX IF NOT EXISTS house_open_attempts_client ON house_open_attempts(client_hash, at);
+
+-- Phones that asked to be told about a house: the farmer's (house key) or a worker's (card link).
+CREATE TABLE push_subscriptions (
+  id bigserial PRIMARY KEY,
+  house_id uuid NOT NULL REFERENCES houses(id) ON DELETE CASCADE,
+  role text NOT NULL CHECK (role IN ('farmer','worker')),
+  endpoint text NOT NULL,
+  p256dh text NOT NULL,
+  auth text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (house_id, role, endpoint)
+);
+CREATE INDEX push_subscriptions_house ON push_subscriptions(house_id);
