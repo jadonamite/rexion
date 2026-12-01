@@ -17,7 +17,7 @@ export function HouseByName({ slug }: { slug: string }) {
 
   useEffect(() => {
     const saved = readSaved(slug);
-    if (saved) { setHouse(saved); setState("open"); return; }
+    if (saved) { save(slug, saved); setHouse(saved); setState("open"); return; }
     fetch(`/api/h/${slug}`).then(async (r) => {
       if (r.status === 404) return setState("missing");
       const d = await r.json(); setName(d.name); setState("pin");

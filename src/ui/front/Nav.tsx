@@ -1,6 +1,6 @@
 import { markAt } from "./mark";
-import { PillLink } from "../kit/PillButton";
 import { EggChip } from "./EggChip";
+import { HouseCta, OpenLink } from "./HouseCta";
 
 const MARK = markAt(4);
 
@@ -21,7 +21,7 @@ export function Nav() {
         </svg>
         <span>Rexion</span>
       </a>
-      <PillLink href="/setup" mark={<EggChip />}>Set up your house</PillLink>
+      <span className="nav-end"><OpenLink label="My house" /><HouseCta /></span>
     </header>
   );
 }

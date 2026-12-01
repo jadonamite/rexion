@@ -1,6 +1,5 @@
 import { CookieIcon, ScrollIcon, ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr";
-import { PillLink } from "./kit/PillButton";
-import { EggChip } from "./front/EggChip";
+import { HouseCta } from "./front/HouseCta";
 import { FitWord } from "./front/FitWord";
 import "./kit/pill-button.css";
 import "./footer.css";
@@ -18,7 +17,7 @@ export function Footer({ landing = false }: { landing?: boolean }) {
       {landing && (
         <div className="footer-close">
           <p className="footer-question">Will tomorrow be too hot for your birds?</p>
-          <PillLink href="/setup" mark={<EggChip />}>Set up your house</PillLink>
+          <HouseCta />
         </div>
       )}
       <div className="footer-row">

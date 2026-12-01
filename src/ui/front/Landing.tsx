@@ -2,8 +2,9 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PillLink } from "../kit/PillButton";
 import { EggChip } from "./EggChip";
+import { HouseCta } from "./HouseCta";
+import { TOWNS } from "../../core/towns";
 import { FitWord } from "./FitWord";
 import { HeatSplit } from "./HeatSplit";
 import { loadFrames, nearest, onFrame, store } from "./frames";
@@ -183,11 +184,11 @@ export function Landing({ onReady }: { onReady?: () => void }) {
           <div><dt>Checked</dt><dd>9 pm, every evening</dd></div>
           <div><dt>Forecasts</dt><dd>Two for your town</dd></div>
           <div><dt>Heat limit</dt><dd>Yours, 34&nbsp;°C to start</dd></div>
-          <div><dt>Towns</dt><dd>27 covered</dd></div>
+          <div><dt>Towns</dt><dd>{TOWNS.length} covered</dd></div>
         </dl>
         <div className="dock">
           <span>Free. No account, no wallet.</span>
-          <PillLink href="/setup" mark={<EggChip />}>Set up your house</PillLink>
+          <HouseCta />
         </div>
       </div>
 
@@ -219,7 +220,7 @@ export function Landing({ onReady }: { onReady?: () => void }) {
         <div className="light-body">
           <p className="light-text light-in">Rexion checks the weather for your poultry house every evening, and tells you what to do before a hot day.</p>
           <div className="light-cta light-in">
-            <PillLink href="/setup" mark={<EggChip />}>Set up your house</PillLink>
+            <HouseCta />
             </div>
         </div>
       </section>
