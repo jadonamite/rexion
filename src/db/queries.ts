@@ -180,11 +180,12 @@ export function makeDatabase(url: string) {
     },
   };
   // Houses due for tonight's run: active, with tasks, and no finished or payment-uncertain run for that date.
+  // Every house gets the evening check, even after a Check now earlier in the day; only a run in the last 3 hours (a retried schedule) is skipped.
   async function housesDueForRun(forecastDate: string): Promise<House[]> {
     const rows = await query(`SELECT h.id,h.operator_id,h.town,h.threshold_c,h.margin_c,h.lead_hours,
       (SELECT jsonb_agg(jsonb_build_object('label',t.label,'deadlineLocal',to_char(t.deadline_local,'HH24:MI'),'position',t.position,'metadata',t.metadata) ORDER BY t.position) FROM tasks t WHERE t.house_id=h.id) AS tasks
       FROM houses h WHERE h.active AND EXISTS (SELECT 1 FROM tasks t WHERE t.house_id=h.id)
-      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.house_id=h.id AND r.forecast_date=$1::date AND (r.status='complete' OR r.failure_reason='payment_unconfirmed'))
+      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.house_id=h.id AND r.forecast_date=$1::date AND r.started_at > now() - interval '3 hours' AND (r.status='complete' OR r.failure_reason='payment_unconfirmed'))
       ORDER BY h.created_at,h.id`,[forecastDate]);
     return rows.map(h => ({id:String(h.id),operatorId:String(h.operator_id),town:String(h.town),thresholdC:Number(h.threshold_c),marginC:Number(h.margin_c),leadHours:Number(h.lead_hours),tasks:h.tasks as House["tasks"]}));
   }

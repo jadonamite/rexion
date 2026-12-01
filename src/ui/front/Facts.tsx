@@ -1,8 +1,10 @@
+import { TOWNS } from "../../core/towns";
+
 const ROWS = [
   ["Checked", "9 pm every evening"],
   ["Forecasts", "Two, for your town"],
   ["Your limit", "34 °C to start, change it any time"],
-  ["Towns", "27 across Nigeria"],
+  ["Towns", `${TOWNS.length} across Nigeria`],
   ["Price", "Free"],
   ["Account", "None needed, no wallet"],
 ];

@@ -215,7 +215,10 @@ body:has(.ap) { background: var(--ap-frame); }
 .jd-hint { margin-top: auto; font-size: 12px; color: var(--ap-quiet); }
 .jd-how { margin: 0; font-size: 17px; line-height: 1.5; }
 .jd-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ap-ink-2); }
-.jd-src { margin: 0; font-size: 11px; line-height: 1.4; color: var(--ap-quiet); }
+.jd-tools { display: flex; align-items: center; }
+.jd-info-wrap { position: relative; display: flex; }
+.jd-info { position: absolute; top: calc(100% + 6px); right: -10px; z-index: 3; width: min(240px, 70vw); padding: 10px 12px; border-radius: 12px; background: var(--ap-ink); color: #fff;
+  font-size: 12px; line-height: 1.45; text-align: left; box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.4); }
 .jd-empty { display: grid; gap: 6px; place-items: center; min-height: 200px; padding: 24px; border: 1.5px dashed var(--ap-line); border-radius: 22px; text-align: center; }
 .jd-empty-title { margin: 0; font-size: 22px; font-weight: 600; }
 @media (max-width: 600px) { .jd-stack { height: 380px; } }

@@ -106,6 +106,7 @@ The public provider record is at `GET /api/record`.
 | `DATABASE_URL_UNPOOLED` | Optional direct connection for migrations and transaction tests |
 | `CLIENT_HASH_SECRET` | 32+ characters; keys the hash used to limit house creation |
 | `CRON_SECRET` | 32+ characters; the scheduler sends it as a bearer token |
+| `GROQ_API_KEY` | Groq key for hold to speak (speech to text, then reading it into the form) |
 
 The wallet-wide daily budget lives in the database, 2 USDC by default: `UPDATE wallet_budget SET cap_day_usdc = 5000000;` sets it to 5 USDC. Moving to mainnet changes only the network and asset values and the funded wallet.
 

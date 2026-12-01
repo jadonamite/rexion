@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { HandSwipeLeftIcon, SpeakerHighIcon, StopIcon } from "@phosphor-icons/react/dist/ssr";
+import { HandSwipeLeftIcon, InfoIcon, SpeakerHighIcon, StopIcon } from "@phosphor-icons/react/dist/ssr";
 import { PillButton } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
 import { jobIcon } from "./Glyph";
@@ -133,11 +133,14 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
                 : "Tap the card to see how"}</span>
             </div>
             <div className="jd-face jd-back" aria-hidden={!flipped}>
-              <div className="jd-rule"><span>How to do it</span>{voice && <SpeakButton talking={talking} onClick={readAloud} />}</div>
-              {/* The farm's own words first; the guide's line only when the farm wrote none, and labelled as such. */}
-              {top.how
-                ? <p className="jd-how">{top.how}</p>
-                : <><p className="jd-how">{top.guide ?? "Do this job the way your farm usually does it, before the time on the front."}</p>{top.guide && <p className="jd-src">Suggested by the guide{top.source ? `: ${top.source}` : ""}. Your farm can write its own way in settings.</p>}</>}
+              <div className="jd-rule"><span>How to do it</span>
+                <span className="jd-tools">
+                  {!top.how && top.guide && <InfoHold text={`From the guide${top.source ? `: ${top.source}` : ""}. Your farm can write its own way in settings.`} />}
+                  {voice && <SpeakButton talking={talking} onClick={readAloud} />}
+                </span>
+              </div>
+              {/* The farm's own words first; where the farm wrote none, the guide's line, with its source behind the info button. */}
+              <p className="jd-how">{top.how ?? top.guide ?? "Do this job the way your farm usually does it, before the time on the front."}</p>
               {top.condition && <p className="jd-note">{top.condition}</p>}
               <span className="jd-hint">Tap to turn back</span>
             </div>
@@ -152,6 +155,27 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
         {listLink}
       </div>
     </div>
+  );
+}
+
+// Where a line came from: shown while the button is held, or toggled by a tap or the keyboard.
+function InfoHold({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const held = useRef(0);
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  return (
+    <span className="jd-info-wrap">
+      <button type="button" className="jd-speak" aria-label="Where this comes from" aria-expanded={open}
+        onPointerDown={(e) => { stop(e); held.current = Date.now(); setOpen(true); }}
+        onPointerUp={(e) => { stop(e); if (Date.now() - held.current > 400) setOpen(false); }}
+        onPointerLeave={() => { if (held.current && Date.now() - held.current > 400) setOpen(false); }}
+        onPointerCancel={() => setOpen(false)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stop(e); setOpen((o) => !o); } if (e.key === "Escape") setOpen(false); }}
+        onBlur={() => setOpen(false)} onClick={stop}>
+        <InfoIcon weight="fill" size={18} />
+      </button>
+      {open && <span className="jd-info" role="status">{text}</span>}
+    </span>
   );
 }
 

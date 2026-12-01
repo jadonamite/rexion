@@ -27,6 +27,9 @@ describeDatabase("persisted grading", () => {
         { id: "35006", slug: "wxf-7timer", family: "gfs", score: .9, price: 10000n },
       ], buy: async m => structuredClone(m.family === "ecmwf" ? sky : timer) as AskResult });
       expect(run.result).toBe("heat_job");
+      // A run made hours earlier (Check now in the day) does not stop the evening check.
+      expect((await db.housesDueForRun("2026-11-19")).some(h => h.id === houseId)).toBe(true);
+      await sql`UPDATE runs SET started_at=now() WHERE house_id=${houseId}`;
       expect((await db.housesDueForRun("2026-11-19")).some(h => h.id === houseId)).toBe(false);
 
       const store = { ...db.gradeStore, dueRuns: async (t: string, o: string) => (await db.gradeStore.dueRuns(t, o)).filter(r => r.id === run.runId) };
