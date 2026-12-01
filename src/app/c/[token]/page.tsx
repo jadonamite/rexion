@@ -56,7 +56,7 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
         <div className="ap-group">
           <JobDeck token={token} done={card.done} tasks={card.tasks.map(t => ({
             position: t.position, label: t.label, deadlineLocal: t.deadlineLocal, condition: t.metadata?.condition ?? null, templateId: t.metadata?.templateId ?? null,
-            how: t.metadata?.templateId ? JOB_HOW[t.metadata.templateId] ?? null : null, source: t.metadata?.sources?.[0]?.title ?? null,
+            how: t.metadata?.how ?? null, guide: t.metadata?.templateId ? JOB_HOW[t.metadata.templateId] ?? null : null, source: t.metadata?.sources?.[0]?.title ?? null,
           }))} />
           <div className="ap-actions">
             <ShareButton title={`Rexion job card for ${town}`} text={`Jobs for ${day(card.forecastDate)} in ${town}`} />

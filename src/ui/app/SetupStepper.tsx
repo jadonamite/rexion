@@ -10,7 +10,7 @@ import { taskDefaults, type Housing } from "../../core/defaults";
 import { Glyph, jobIcon } from "./Glyph";
 import { Modal } from "./Modal";
 import { StatusModal, type Status } from "./StatusModal";
-import { HoldToSpeak, JOB_SCRIPT, SETUP_SCRIPT, sendSpeech } from "./HoldToSpeak";
+import { HOW_SCRIPT, HoldToSpeak, JOB_SCRIPT, SETUP_SCRIPT, sendSpeech } from "./HoldToSpeak";
 import type { SpokenSetup } from "../../core/voice";
 import { PinInput } from "./PinInput";
 import { slugify } from "../../core/slug";
@@ -18,9 +18,9 @@ import { slugify } from "../../core/slug";
 export type HouseInput = {
   town: string; houseType: Housing; thresholdC: number; leadHours: number;
   capRunUsdc?: string; capDayUsdc?: string;
-  tasks: { label: string; deadlineLocal: string; templateId?: string; equipmentConfirmed?: boolean }[];
+  tasks: { label: string; deadlineLocal: string; templateId?: string; equipmentConfirmed?: boolean; how?: string }[];
 };
-type Job = { key: string; templateId?: string; label: string; time: string; on: boolean; custom: boolean };
+type Job = { key: string; templateId?: string; label: string; time: string; on: boolean; custom: boolean; how?: string };
 
 const HOUSING: { value: Housing; label: string; hint: string; icon: typeof HouseIcon }[] = [
   { value: "open_sided", label: "Open-sided", hint: "Curtains or mesh walls", icon: HouseIcon },
@@ -62,10 +62,10 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
     const start = jobsFor(initial?.houseType ?? "open_sided", hadMisting, []);
     if (!initial) return start;
     const byTemplate = new Map(initial.tasks.filter((t) => t.templateId).map((t) => [t.templateId!, t]));
-    const merged = start.map((j) => { const t = j.templateId ? byTemplate.get(j.templateId) : undefined; return t ? { ...j, label: t.label, time: t.deadlineLocal, on: true } : { ...j, on: false }; });
-    return [...merged, ...initial.tasks.filter((t) => !t.templateId).map((t, i): Job => ({ key: `c${i}`, label: t.label, time: t.deadlineLocal, on: true, custom: true }))];
+    const merged = start.map((j) => { const t = j.templateId ? byTemplate.get(j.templateId) : undefined; return t ? { ...j, label: t.label, time: t.deadlineLocal, on: true, how: t.how } : { ...j, on: false }; });
+    return [...merged, ...initial.tasks.filter((t) => !t.templateId).map((t, i): Job => ({ key: `c${i}`, label: t.label, time: t.deadlineLocal, on: true, custom: true, how: t.how }))];
   });
-  const [editing, setEditing] = useState<{ key: string | null; label: string; time: string } | null>(null);
+  const [editing, setEditing] = useState<{ key: string | null; label: string; time: string; how: string } | null>(null);
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -96,12 +96,13 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
 
   function openTime(j: Job | null) {
     const fallback = `${pad(Math.max(earliest, 6))}:00`;
-    setEditing(j ? { key: j.key, label: nameOf(j), time: j.time || fallback } : { key: null, label: "", time: fallback });
+    setEditing(j ? { key: j.key, label: nameOf(j), time: j.time || fallback, how: j.how ?? "" } : { key: null, label: "", time: fallback, how: "" });
   }
   function saveTime() {
     if (!editing) return;
-    if (editing.key) update(editing.key, { time: editing.time, on: true });
-    else if (editing.label.trim()) setJobs((js) => [...js, { key: `c${Date.now()}`, label: editing.label.trim(), time: editing.time, on: true, custom: true }]);
+    const how = editing.how.replace(/\s+/g, " ").trim() || undefined;
+    if (editing.key) update(editing.key, { time: editing.time, on: true, how });
+    else if (editing.label.trim()) setJobs((js) => [...js, { key: `c${Date.now()}`, label: editing.label.trim(), time: editing.time, on: true, custom: true, how }]);
     setEditing(null);
   }
 
@@ -153,13 +154,22 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
     } catch (e) { voiceFailed(e instanceof Error ? e.message : "Try again, or type it."); }
   }
 
+  async function heardHow(audio: Blob) {
+    setVoice({ kind: "loading", title: "Listening to what you said" });
+    try {
+      const { heard } = await sendSpeech<object>(audio, "how");
+      setEditing((e) => (e ? { ...e, how: [e.how.trim(), heard].filter(Boolean).join(" ").slice(0, 500) } : e));
+      setVoice(null);
+    } catch (e) { voiceFailed(e instanceof Error ? e.message : "Try again, or type it."); }
+  }
+
   async function save() {
     setError(null); setBusy(true);
     const message = await onSubmit({
       ...(initial ? {} : { name: name.trim(), pin }),
       town, houseType: housing, thresholdC: limit, marginC: MARGIN_C, leadHours: notice,
       capRunUsdc: initial?.capRunUsdc ?? CAP_RUN, capDayUsdc: initial?.capDayUsdc ?? CAP_DAY, confirmed: true,
-      tasks: chosen.map((j) => ({ label: j.label.trim(), deadlineLocal: j.time, ...(j.templateId ? { templateId: j.templateId } : {}), ...(j.templateId === "misting" ? { equipmentConfirmed: true } : {}) })),
+      tasks: chosen.map((j) => ({ label: j.label.trim(), deadlineLocal: j.time, ...(j.templateId ? { templateId: j.templateId } : {}), ...(j.templateId === "misting" ? { equipmentConfirmed: true } : {}), ...(j.how ? { how: j.how } : {}) })),
     });
     setBusy(false);
     if (message) setError(message);
@@ -223,13 +233,13 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
         </>)}
 
         {step === "jobs" && (<>
-          {head("Jobs before a hot day", "Tap a time to set it")}
+          {head("Jobs before a hot day", "Tap a time to set it and say how it is done")}
           <ul className="ap-rows">
             {jobs.map((j) => (
               <li className={`ap-row st-job${j.on ? "" : " is-off"}`} key={j.key}>
                 <label className="ap-boxwrap"><input className="ap-box" type="checkbox" checked={j.on} onChange={(e) => update(j.key, { on: e.target.checked })} aria-label={`Use: ${nameOf(j)}`} /></label>
                 <Glyph icon={jobIcon(j.custom ? null : j.templateId)} />
-                <span className="ap-row-t">{nameOf(j)}</span>
+                <span className="ap-row-t">{nameOf(j)}{j.how && <span className="ap-row-s st-how">{j.how}</span>}</span>
                 <button type="button" className="st-time" onClick={() => openTime(j)} disabled={!j.on}>{j.time || "Set time"}<ClockIcon weight="fill" size={14} aria-hidden="true" /></button>
               </li>
             ))}
@@ -270,6 +280,12 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
           {!editing.key && <HoldToSpeak label="Hold to say the job" script={JOB_SCRIPT} onAudio={heardJob} onError={voiceFailed} disabled={voice?.kind === "loading"} />}
           {!editing.key && <input className="ap-input" placeholder="What needs doing" value={editing.label} onChange={(e) => setEditing({ ...editing, label: e.target.value })} aria-label="Job name" autoFocus />}
           <TimeWheel value={editing.time} onChange={(t) => setEditing({ ...editing, time: t })} blockedHour={blockedHour} />
+          <div className="vs">
+            <p className="ap-label">How your workers do it, on your farm (optional)</p>
+            <textarea className="ap-input ap-area" rows={3} maxLength={500} value={editing.how} onChange={(e) => setEditing({ ...editing, how: e.target.value })}
+              placeholder="Like: fill the two big tanks from the borehole, then open every drinker line" aria-label="How your workers do it" />
+            <HoldToSpeak label="Hold to say how" script={HOW_SCRIPT} onAudio={heardHow} onError={voiceFailed} disabled={voice?.kind === "loading"} />
+          </div>
           <div className="ap-actions">
             <PillButton className="ap-wide" onClick={saveTime} disabled={!editing.key && !editing.label.trim()} mark={<EggChip />}>Done</PillButton>
             <button type="button" className="ap-link" onClick={() => setEditing(null)}>Cancel</button>

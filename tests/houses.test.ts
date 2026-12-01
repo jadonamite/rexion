@@ -42,3 +42,9 @@ test("source metadata is derived on the server and edited labels retain caveats"
  expect(()=>parseHouseSettings({...valid,tasks:[{label:"Water",deadlineLocal:"08:00",metadata:{origin:"template",condition:null}}]})).toThrow(/unsupported/);
  expect(parseHouseSettings(valid).tasks[0].metadata).toMatchObject({origin:"custom",sources:[]});
 });
+test("keeps a farm's own how-to for a job and rejects an oversized one",()=>{
+ const settings=parseHouseSettings({...valid,tasks:[{label:"Water",deadlineLocal:"08:00",how:" Fill the two tanks from the borehole "}]});
+ expect(settings.tasks[0].metadata.how).toBe("Fill the two tanks from the borehole");
+ expect(parseHouseSettings(valid).tasks[0].metadata.how).toBeUndefined();
+ expect(()=>parseHouseSettings({...valid,tasks:[{label:"Water",deadlineLocal:"08:00",how:"x".repeat(501)}]})).toThrow();
+});

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { SpeakerHighIcon, StopIcon } from "@phosphor-icons/react/dist/ssr";
+import { HandSwipeLeftIcon, SpeakerHighIcon, StopIcon } from "@phosphor-icons/react/dist/ssr";
 import { PillButton } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
 import { jobIcon } from "./Glyph";
@@ -21,12 +21,23 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
   const [talking, setTalking] = useState(false);
   const [voice, setVoice] = useState(false);
   const [dx, setDx] = useState(0);
+  // Until the worker first moves a card, the top card tugs left now and then to show the deck slides.
+  const [nudge, setNudge] = useState(false);
+  const [touched, setTouched] = useState(false);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
   const byPos = new Map(tasks.map((t) => [t.position, t]));
   const deck = queue.filter((p) => !ticked.has(p));
   const top = deck.length ? byPos.get(deck[0]) : undefined;
 
   useEffect(() => { setVoice(canSpeak()); return () => stopSpeaking(); }, []);
+  const many = deck.length > 1;
+  useEffect(() => {
+    if (touched || !many || view !== "deck" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let off = 0;
+    const tug = () => { setNudge(true); off = window.setTimeout(() => setNudge(false), 1100); };
+    const first = window.setTimeout(tug, 900), every = window.setInterval(tug, 5200);
+    return () => { clearTimeout(first); clearInterval(every); clearTimeout(off); setNudge(false); };
+  }, [touched, many, view]);
 
   async function toggle(position: number) {
     const next = !ticked.has(position);
@@ -41,6 +52,7 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
   // Animate the top card away, then tick it or move it to the back.
   function send(kind: "done" | "next") {
     if (!top || leaving) return;
+    setTouched(true);
     stopSpeaking(); setTalking(false);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setLeaving(kind);
@@ -55,13 +67,13 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
     if (!top) return;
     if (talking) { stopSpeaking(); setTalking(false); return; }
     const text = flipped
-      ? [top.how, top.condition].filter(Boolean).join(" ") || `${top.label}. By ${top.deadlineLocal}.`
+      ? [top.how ?? top.guide, top.condition].filter(Boolean).join(" ") || `${top.label}. By ${top.deadlineLocal}.`
       : `${top.label}. By ${top.deadlineLocal}.`;
     setTalking(true);
     speak(text, () => setTalking(false));
   }
 
-  const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button")) return; drag.current = { x: e.clientX, moved: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
+  const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button")) return; setTouched(true); drag.current = { x: e.clientX, moved: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => { const d = drag.current; if (!d) return; const x = e.clientX - d.x; if (Math.abs(x) > 6) d.moved = true; setDx(x); };
   const up = () => {
     const d = drag.current; drag.current = null; if (!d) return;
@@ -104,7 +116,7 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
           const t = byPos.get(p)!; const depth = arr.length - i;
           return <div key={p} className="jd-card jd-under" style={{ ["--d" as string]: depth }} aria-hidden="true"><div className="jd-face jd-front"><span className="jd-due">By {t.deadlineLocal}</span></div></div>;
         })}
-        <div key={top.position} className={`jd-card jd-top${leaving ? ` is-${leaving}` : ""}${dx ? " is-dragging" : ""}`}
+        <div key={top.position} className={`jd-card jd-top${leaving ? ` is-${leaving}` : ""}${dx ? " is-dragging" : ""}${nudge && !flipped ? " is-nudge" : ""}`}
           style={dx && !leaving ? { transform: `translateX(${dx}px) rotate(${dx / 18}deg)` } : undefined}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setDx(0); }}
           tabIndex={0} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setFlipped((f) => !f); } }}
@@ -115,13 +127,18 @@ export function JobDeck({ token, tasks, done }: { token: string; tasks: Task[]; 
               <span className="jd-icon" aria-hidden="true"><Icon weight="fill" size={34} /></span>
               <span className="jd-due">By {top.deadlineLocal}</span>
               <p className="jd-label">{top.label}</p>
-              <span className="jd-hint">Tap the card to see how</span>
+              {/* Always shown, so the hint does not depend on the tug animation. */}
+              <span className="jd-hint">{many
+                ? <><HandSwipeLeftIcon weight="fill" size={18} aria-hidden="true" className="jd-swipe" />Swipe for the next job · tap to see how</>
+                : "Tap the card to see how"}</span>
             </div>
             <div className="jd-face jd-back" aria-hidden={!flipped}>
               <div className="jd-rule"><span>How to do it</span>{voice && <SpeakButton talking={talking} onClick={readAloud} />}</div>
-              <p className="jd-how">{top.how ?? "Do this job the way your farm usually does it, before the time on the front."}</p>
+              {/* The farm's own words first; the guide's line only when the farm wrote none, and labelled as such. */}
+              {top.how
+                ? <p className="jd-how">{top.how}</p>
+                : <><p className="jd-how">{top.guide ?? "Do this job the way your farm usually does it, before the time on the front."}</p>{top.guide && <p className="jd-src">Suggested by the guide{top.source ? `: ${top.source}` : ""}. Your farm can write its own way in settings.</p>}</>}
               {top.condition && <p className="jd-note">{top.condition}</p>}
-              {top.source && <p className="jd-src">From {top.source}</p>}
               <span className="jd-hint">Tap to turn back</span>
             </div>
           </div>

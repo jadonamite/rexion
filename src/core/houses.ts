@@ -10,6 +10,8 @@ export type TaskProvenance = {
   guidance: TimingGuidance | null;
   sourceNote: string;
   equipmentConfirmed?: boolean;
+  // How this farm's workers do the job, in the farmer's own words.
+  how?: string;
 };
 export type HouseTask = { label: string; deadlineLocal: string; position: number; metadata: TaskProvenance };
 export const customTaskProvenance = (): TaskProvenance => ({origin:"custom",templateId:null,sourceIds:[],sources:[],condition:null,guidance:null,sourceNote:"Farmer-written task."});
@@ -74,7 +76,7 @@ export function parseHouseSettings(input: unknown): HouseSettings {
   if (!Array.isArray(v.tasks) || v.tasks.length < 1 || v.tasks.length > 20) throw new HouseValidationError("Choose 1 to 20 tasks.");
   const tasks = v.tasks.map(value => {
     const task = object(value);
-    onlyKeys(task,["label","deadlineLocal","templateId","equipmentConfirmed","position"]);
+    onlyKeys(task,["label","deadlineLocal","templateId","equipmentConfirmed","position","how"]);
     if (task.position !== undefined && (!Number.isSafeInteger(task.position) || Number(task.position) < 0 || Number(task.position) > 19)) throw new HouseValidationError("Invalid task position.");
     const label = text(task.label,"Task label",200);
     if (typeof task.deadlineLocal !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(task.deadlineLocal)) throw new HouseValidationError("Set a valid local time for each task.");
@@ -88,6 +90,7 @@ export function parseHouseSettings(input: unknown): HouseSettings {
       const edited = label !== template.label;
       metadata = {origin:edited ? "farmer_edited" : "template",templateId:template.id,sourceIds:[...template.sourceIds],sources:template.sourceIds.map(id => ({id,...DEFAULT_SOURCES[id]})),condition:template.condition,guidance:template.guidance,sourceNote:edited ? "Task wording was edited by the farmer; sources describe the starting template." : "Preparation reminder adapted from the named sources.",...(template.id === "misting" ? {equipmentConfirmed:true} : {})};
     }
+    if (task.how !== undefined && task.how !== null && task.how !== "") metadata = { ...metadata, how: text(task.how,"How the job is done",500) };
     return { label, deadlineLocal: task.deadlineLocal, metadata };
   }).sort((a,b) => a.deadlineLocal.localeCompare(b.deadlineLocal)).map((task,position) => ({...task,position}));
   return {town,houseType,thresholdC,marginC,leadHours,capRunUsdc,capDayUsdc,tasks};

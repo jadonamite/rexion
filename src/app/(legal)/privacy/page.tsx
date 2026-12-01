@@ -9,7 +9,7 @@ export default function Privacy() {
       <p>Namite Studio, a remote studio, runs Rexion and is responsible for the data described here.</p>
       <h2>What we keep</h2>
       <ul>
-        <li>House settings: the house name, the town, your temperature threshold and margin, and your tasks and times.</li>
+        <li>House settings: the house name, the town, your temperature threshold and margin, and your tasks, their times and how your workers do them.</li>
         <li>Each run: the two forecasts bought, the result, and the payment receipts.</li>
         <li>The link to each job card, so a worker can open it.</li>
         <li>The day after each forecast: the temperature the town actually reached, bought from a weather record, and whether the warning was right.</li>

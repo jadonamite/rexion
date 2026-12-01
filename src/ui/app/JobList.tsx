@@ -1,7 +1,7 @@
 "use client";
 import { Glyph, jobIcon } from "./Glyph";
 
-export type Task = { position: number; label: string; deadlineLocal: string; condition: string | null; templateId: string | null; how: string | null; source: string | null };
+export type Task = { position: number; label: string; deadlineLocal: string; condition: string | null; templateId: string | null; how: string | null; guide: string | null; source: string | null };
 
 // Every job on one list, with a tick each. The deck's "see all" view.
 export function JobList({ tasks, ticked, onToggle }: { tasks: Task[]; ticked: Set<number>; onToggle: (position: number) => void }) {
