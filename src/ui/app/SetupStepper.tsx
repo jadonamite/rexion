@@ -23,9 +23,9 @@ export type HouseInput = {
 type Job = { key: string; templateId?: string; label: string; time: string; on: boolean; custom: boolean; how?: string };
 
 const HOUSING: { value: Housing; label: string; hint: string; icon: typeof HouseIcon }[] = [
-  { value: "open_sided", label: "Open-sided", hint: "Curtains or mesh walls", icon: HouseIcon },
-  { value: "controlled", label: "Closed", hint: "Fans or cooling", icon: FanIcon },
-  { value: "other", label: "Something else", hint: "", icon: WarehouseIcon },
+  { value: "open_sided", label: "Open-sided", hint: "Walls are curtains or wire mesh, and air comes in from outside", icon: HouseIcon },
+  { value: "controlled", label: "Closed", hint: "Solid walls, with fans or cooling pads moving the air", icon: FanIcon },
+  { value: "other", label: "Something else", hint: "Like a deep-litter room or a mix of both", icon: WarehouseIcon },
 ];
 const TOWN_OPTIONS = TOWNS.map((t) => ({ value: t.id, label: t.name, hint: t.state, icon: <Glyph icon={MapPinIcon} /> }));
 // Short names for the starting jobs; the full wording is what gets saved.
@@ -187,27 +187,35 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
 
       <div className="st-body" key={step}>
         {step === "house" && (<>
-          {head("Your house", "Its name, where it is, and what kind it is")}
+          {head("Your house", "Three quick questions about your farm")}
           <div className="vs">
             <HoldToSpeak label="Hold to speak instead" script={SETUP_SCRIPT} onAudio={heardSetup} onError={voiceFailed} disabled={voice?.kind === "loading"} />
             <p className="ap-hint st-center">Tap it to see what to say</p>
           </div>
           {!initial && (
             <div className="ap-group">
-              <input className="ap-input" value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="House name, like Ade Poultry" aria-label="House name" maxLength={40} />
+              <label className="st-q" htmlFor="house-name">What is your farm called?</label>
+              <input id="house-name" className="ap-input" value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="House name, like Ade Poultry" aria-label="House name" maxLength={40} />
               <p className={`ap-hint${nameState === "taken" ? " is-bad" : ""}`} aria-live="polite">
                 {slug.length < 3 ? "This becomes your house link" : nameState === "taken" ? "That name is taken, try another" : <>rexion.namite.xyz/h/<b>{slug}</b></>}
               </p>
             </div>
           )}
-          <SelectMenu label="Town" value={town} placeholder="Choose your town" options={TOWN_OPTIONS} onChange={setTown} />
-          <div className="st-choices" role="radiogroup" aria-label="House">
+          <div className="ap-group">
+            <p className="st-q" id="q-town">Which town is your farm in, or nearest to?</p>
+            <SelectMenu label="Town" value={town} placeholder="Choose your town" options={TOWN_OPTIONS} onChange={setTown}
+            searchable searchPlaceholder="Search your town or state" empty="No town by that name yet. Choose the nearest town to your farm." />
+          </div>
+          <div className="ap-group">
+            <p className="st-q" id="q-house">What kind of house are your birds in?</p>
+          <div className="st-choices" role="radiogroup" aria-labelledby="q-house">
             {HOUSING.map((h) => (
               <button key={h.value} type="button" role="radio" aria-checked={housing === h.value} className="st-choice"
                 onClick={() => { setHousing(h.value); setJobs((js) => jobsFor(h.value, misting, js)); }}>
                 <Glyph icon={h.icon} /><span className="ap-row-t">{h.label}{h.hint && <span className="ap-row-s">{h.hint}</span>}</span><span className="st-dot" aria-hidden="true" />
               </button>
             ))}
+          </div>
           </div>
         </>)}
 
