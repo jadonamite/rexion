@@ -46,7 +46,9 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
   const signal = (hash: unknown) => (typeof hash === "string" && base ? `${base}/engine/v1/signal/${hash}` : null);
   const paid = card.purchases.filter(p => Number(p.cost_usdc) > 0);
   const graded = card.grade ? gradeLine(card.grade.verdict, card.grade.observedC) : null;
-  const sources = [...new Map(tasks.flatMap(t => t.metadata?.sources ?? []).map(s => [s.id, s])).values()];
+  // The guide lines and sources are heat advice, so they apply only to hot-day jobs.
+  const heatGuide = (t: typeof tasks[number]) => jobWhen(t.metadata) === "heat";
+  const sources = [...new Map(tasks.filter(heatGuide).flatMap(t => t.metadata?.sources ?? []).map(s => [s.id, s])).values()];
 
   const heatWhy = card.result === "heat_job"
     ? `Your heat line is ${temp(threshold)} °C, so get these jobs done before the heat.`
@@ -78,8 +80,8 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
         <div className="ap-group">
           {tasks.length === 0 && <p className="ap-hint st-center">No jobs are set for this. Add them in your house settings.</p>}
           {tasks.length > 0 && <JobDeck token={token} done={card.done} tasks={tasks.map(t => ({
-            position: t.position, label: t.label, deadlineLocal: t.deadlineLocal, condition: t.metadata?.condition ?? null, templateId: t.metadata?.templateId ?? null,
-            how: t.metadata?.how ?? null, guide: t.metadata?.templateId ? JOB_HOW[t.metadata.templateId] ?? null : null, source: t.metadata?.sources?.[0]?.title ?? null,
+            position: t.position, label: t.label, deadlineLocal: t.deadlineLocal, condition: heatGuide(t) ? t.metadata?.condition ?? null : null, templateId: t.metadata?.templateId ?? null,
+            how: t.metadata?.how ?? null, guide: t.metadata?.templateId && heatGuide(t) ? JOB_HOW[t.metadata.templateId] ?? null : null, source: heatGuide(t) ? t.metadata?.sources?.[0]?.title ?? null : null,
             tag: mixed ? WHEN_LABEL[jobWhen(t.metadata)] : null, when: jobWhen(t.metadata),
           }))} />}
           <div className="ap-actions">
