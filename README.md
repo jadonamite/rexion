@@ -6,7 +6,7 @@ Every evening at 21:00 Lagos time it buys tomorrow's maximum temperature for the
 
 ## How it works
 
-1. The farmer sets up a house: one of 27 Nigerian towns, a threshold, the gap between the two forecasts that counts as a disagreement (3 °C by default), how many hours' notice the workers need, spending caps, and the preparation tasks with a time for each. Rexion offers four starting tasks (drinking water, ventilation, misting where the house has the equipment, and the feeding plan) with their sources attached. It never fills in a clock time: the farmer enters and confirms every time.
+1. The farmer sets up a house: one of 61 Nigerian towns (searchable by town or state), a threshold, the gap between the two forecasts that counts as a disagreement (3 °C by default), how many hours' notice the workers need, spending caps, and the preparation tasks with a time for each. Rexion offers four starting tasks (drinking water, ventilation, misting where the house has the equipment, and the feeding plan) with their sources attached. It never fills in a clock time: the farmer enters and confirms every time.
 2. At 21:00 Lagos time the runner buys two forecasts for tomorrow in that town:
    - MET Norway Locationforecast (ECMWF) from the `zk-sky-forecast2` miner, asked for the town by name.
    - 7Timer CIVIL-light (GFS) from the `wxf-7timer` miner, asked for the town centre rounded to 0.1°.
@@ -27,7 +27,7 @@ Every evening at 21:00 Lagos time it buys tomorrow's maximum temperature for the
 
 ## What reaches Telegraph
 
-Requests are public on the network, so only two things leave the server: a town label from the fixed list ("Kano, Nigeria") or that town's fixed centre rounded to 0.1°, and a date. No farm location, name, phone number or house setting is ever sent. A test checks every request body for all 27 towns, and each purchase's public signal record (`/engine/v1/signal/{hash}`) shows the exact request.
+Requests are public on the network, so only two things leave the server: a town label from the fixed list ("Kano, Nigeria") or that town's fixed centre rounded to 0.1°, and a date. No farm location, name, phone number or house setting is ever sent. A test checks every request body for all 61 towns, and each purchase's public signal record (`/engine/v1/signal/{hash}`) shows the exact request.
 
 ## Spending controls
 
@@ -48,7 +48,7 @@ Real runs on 30 November 2026 against the Telegraph devnode, paid in test USDC t
 
 Signal records for the first Kano run: [ECMWF answer](https://devnode.telegraphprotocol.com/engine/v1/signal/0xf461a7bd53df12f85cf6492e78f7a5b1bcdebaca08d6518580797171663e2fdc). The observation miner check for Kano on 29 November returned 34 °C from ERA5; the two station miners had no record within 50 km of Kano.
 
-127 tests cover the decision table, every failure path from recorded live responses, request privacy for every town, a 20-way concurrent reservation race, the wallet budget across separate operators, grading, the observation fallback, and the API routes.
+133 tests cover the decision table, every failure path from recorded live responses, request privacy for every town, a 20-way concurrent reservation race, the wallet budget across separate operators, grading, the observation fallback, and the API routes.
 
 ## Run it
 
