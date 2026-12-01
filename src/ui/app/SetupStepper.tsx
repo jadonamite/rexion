@@ -10,7 +10,7 @@ import { taskDefaults, type Housing } from "../../core/defaults";
 import { Glyph, jobIcon } from "./Glyph";
 import { Modal } from "./Modal";
 import { StatusModal, type Status } from "./StatusModal";
-import { HoldToSpeak, sendSpeech } from "./HoldToSpeak";
+import { HoldToSpeak, JOB_SCRIPT, SETUP_SCRIPT, sendSpeech } from "./HoldToSpeak";
 import type { SpokenSetup } from "../../core/voice";
 import { PinInput } from "./PinInput";
 import { slugify } from "../../core/slug";
@@ -179,8 +179,8 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
         {step === "house" && (<>
           {head("Your house", "Its name, where it is, and what kind it is")}
           <div className="vs">
-            <HoldToSpeak label="Hold to speak instead" onAudio={heardSetup} onError={voiceFailed} disabled={voice?.kind === "loading"} />
-            <p className="ap-hint st-center">Say your farm name, town, house type, when it is too hot, how many hours your workers need, and your jobs with times</p>
+            <HoldToSpeak label="Hold to speak instead" script={SETUP_SCRIPT} onAudio={heardSetup} onError={voiceFailed} disabled={voice?.kind === "loading"} />
+            <p className="ap-hint st-center">Tap it to see what to say</p>
           </div>
           {!initial && (
             <div className="ap-group">
@@ -267,7 +267,7 @@ export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSub
 
       <Modal open={editing !== null} title={editing?.key ? editing.label : "Your own job"} onClose={() => setEditing(null)}>
         {editing && (<>
-          {!editing.key && <HoldToSpeak label="Hold to say the job" onAudio={heardJob} onError={voiceFailed} disabled={voice?.kind === "loading"} />}
+          {!editing.key && <HoldToSpeak label="Hold to say the job" script={JOB_SCRIPT} onAudio={heardJob} onError={voiceFailed} disabled={voice?.kind === "loading"} />}
           {!editing.key && <input className="ap-input" placeholder="What needs doing" value={editing.label} onChange={(e) => setEditing({ ...editing, label: e.target.value })} aria-label="Job name" autoFocus />}
           <TimeWheel value={editing.time} onChange={(t) => setEditing({ ...editing, time: t })} blockedHour={blockedHour} />
           <div className="ap-actions">

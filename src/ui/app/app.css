@@ -243,3 +243,14 @@ body:has(.ap) { background: var(--ap-frame); }
 .vs-list { list-style: none; margin: 0; padding: 0; width: 100%; text-align: left; }
 .vs-list li { padding: 10px 4px; border-top: 1px solid var(--ap-line); font-size: 14px; }
 .vs-list li:last-child { border-bottom: 1px solid var(--ap-line); }
+/* While holding: what to say. Touches pass through to the held button. */
+.hs-over { position: fixed; inset: 0; z-index: 50; display: grid; align-items: start; padding: 16px; background: rgb(10 10 10 / 0.45); pointer-events: none; animation: hs-in 200ms ease-out; }
+.hs-card { width: min(520px, 100%); justify-self: center; display: grid; gap: 12px; padding: 20px; border-radius: 24px; background: var(--ap-paper); color: var(--ap-ink); box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.5); }
+.hs-live { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--ap-coral-text); font-variant-numeric: tabular-nums; }
+.hs-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ap-coral); animation: hs-pulse 1.2s ease-out infinite; }
+.hs-say { margin: 0; text-align: center; font-size: 13px; color: var(--ap-quiet); }
+.hs-script { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; width: 100%; text-align: left; }
+.hs-script li { padding: 10px 14px; border-radius: 14px; background: var(--ap-wash); font-size: 16px; line-height: 1.4; }
+.hs-script b { font-weight: 600; color: var(--ap-coral-text); }
+@keyframes hs-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hs-over, .hs-dot { animation: none; } }
