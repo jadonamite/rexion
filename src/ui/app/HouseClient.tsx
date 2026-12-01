@@ -4,7 +4,7 @@ import { PillButton, PillLink } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
 import { townById } from "../../core/towns";
 import { SetupStepper, type HouseInput } from "./SetupStepper";
-import { CheckIcon, ClockCounterClockwiseIcon, CopyIcon, GearSixIcon, HouseIcon, ListChecksIcon, LockSimpleIcon, PaperPlaneTiltIcon, ThermometerIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckIcon, ClockCounterClockwiseIcon, CopyIcon, GearSixIcon, HouseIcon, ListChecksIcon, LockSimpleIcon, PaperPlaneTiltIcon, SignOutIcon, ThermometerIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
 import { AppLoader } from "./AppLoader";
 import { StatusModal, type Status } from "./StatusModal";
 import { AppCard } from "./AppShell";
@@ -37,7 +37,7 @@ function says(run: Run, limit: number): { title: string; line: string; hot: bool
 
 // The farmer's private page. Opened by name with a PIN (the phone keeps a key), or by an older secret link
 // whose key lives after #, so it never reaches server logs.
-export function HouseClient({ id, token, slug, onLocked }: { id: string; token?: string; slug?: string; onLocked?: () => void }) {
+export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string; token?: string; slug?: string; onLock?: () => void; onLogout?: () => void }) {
   const [key, setKey] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
@@ -47,8 +47,9 @@ export function HouseClient({ id, token, slug, onLocked }: { id: string; token?:
   const [copied, setCopied] = useState(false);
   const [panel, setPanel] = useState(false);
 
-  const lockedRef = useRef(onLocked);
-  lockedRef.current = onLocked;
+  // A key that stops working (PIN changed elsewhere) sends the phone back to the PIN screen.
+  const lockedRef = useRef(onLock);
+  lockedRef.current = onLock;
   const load = useCallback(async (k: string): Promise<Run[] | null> => {
     try {
       const h = { authorization: `Bearer ${k}` };
@@ -111,15 +112,17 @@ export function HouseClient({ id, token, slug, onLocked }: { id: string; token?:
   const now = latest ? says(latest, s.thresholdC) : null;
   const tasks = s.tasks.map((t) => ({ label: t.label, deadlineLocal: t.deadlineLocal, templateId: t.metadata?.templateId ?? undefined, how: t.metadata?.how }));
   const initial: HouseInput = { town: s.town, houseType: s.houseType, thresholdC: s.thresholdC, leadHours: s.leadHours, capRunUsdc: s.capRunUsdc, capDayUsdc: s.capDayUsdc, tasks };
-  const cardLink = latest?.card_token ? `/c/${latest.card_token}` : null;
+  const cardLink = latest?.card_token && latest.show_tasks ? `/c/${latest.card_token}` : null;
+  // The newest card that has jobs on it, for sending to workers even after a quiet night.
+  const lastJobs = runs.find((r) => r.card_token && r.show_tasks);
   const houseLink = () => (slug ? `${window.location.origin}/h/${slug}` : window.location.href);
 
   async function copyLink() {
     try { await navigator.clipboard.writeText(houseLink()); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { setCopied(false); }
   }
   async function sendCard() {
-    if (!cardLink) return;
-    const url = `${window.location.origin}${cardLink}`;
+    if (!lastJobs) return setStatus({ kind: "success", title: "No job cards yet", line: "When Rexion finds a hot day, the jobs for your workers appear here, ready to send. Each check happens at 9 pm, or tap Check now." });
+    const url = `${window.location.origin}/c/${lastJobs.card_token}`;
     try {
       if (navigator.share) { await navigator.share({ title: `Rexion jobs for ${town}`, url }); return; }
       await navigator.clipboard.writeText(url);
@@ -166,6 +169,11 @@ export function HouseClient({ id, token, slug, onLocked }: { id: string; token?:
     } catch (e) { setStatus({ kind: "error", title: "That did not come through", line: e instanceof Error ? e.message : "Try again, or change it in settings." }); }
   }
 
+  const logOut = () => setStatus({ kind: "success", title: `Log out of ${s.name ?? town}?`, line: "This phone will forget your house. To open it again, type its name and your PIN. To keep it on this phone but need the PIN, use Lock instead.", actions: (<>
+    <PillButton className="ap-wide" onClick={() => { setStatus(null); onLogout?.(); }} mark={<EggChip />}>Log out</PillButton>
+    <button type="button" className="ap-link" onClick={() => setStatus(null)}>Stay logged in</button>
+  </>) });
+
   const popup = <StatusModal status={status} onClose={() => setStatus(null)} />;
   const nav = (
     <nav className="hm-nav" aria-label="House">
@@ -185,7 +193,8 @@ export function HouseClient({ id, token, slug, onLocked }: { id: string; token?:
           <p className="ap-row-s">{town} · {HOUSE_NAMES[s.houseType]}</p>
           <div className="hm-farm-tools">
             <button type="button" className="ap-icon" aria-label={copied ? "House link copied" : "Copy my house link"} title="Copy my house link" onClick={copyLink}>{copied ? <CheckIcon weight="bold" size={18} /> : <CopyIcon weight="fill" size={18} />}</button>
-            {onLocked && <button type="button" className="ap-icon" aria-label="Lock this phone" title="Lock this phone" onClick={onLocked}><LockSimpleIcon weight="fill" size={18} /></button>}
+            {onLock && <button type="button" className="ap-icon" aria-label="Lock this phone" title="Lock this phone: your PIN is needed to open the house again" onClick={onLock}><LockSimpleIcon weight="fill" size={18} /></button>}
+            {onLogout && <button type="button" className="ap-icon hm-logout" aria-label="Log out" title="Log out" onClick={logOut}><SignOutIcon weight="bold" size={18} /><span>Log out</span></button>}
           </div>
         </div>
       </aside>
@@ -219,17 +228,11 @@ export function HouseClient({ id, token, slug, onLocked }: { id: string; token?:
                 <span className="jd-icon hm-act-icon" aria-hidden="true"><ThermometerIcon weight="fill" size={22} /></span>
                 <span className="hm-act-t">Check now</span><span className="hm-act-s">Buy tomorrow&rsquo;s two forecasts, within your limit</span>
               </button>
-              {cardLink ? (
-                <button type="button" className="hm-act" onClick={sendCard}>
-                  <span className="jd-icon hm-act-icon" aria-hidden="true"><PaperPlaneTiltIcon weight="fill" size={22} /></span>
-                  <span className="hm-act-t">Send to a worker</span><span className="hm-act-s">Share tonight&rsquo;s cards on WhatsApp</span>
-                </button>
-              ) : (
-                <button type="button" className="hm-act" onClick={() => setEditing(true)}>
-                  <span className="jd-icon hm-act-icon" aria-hidden="true"><GearSixIcon weight="fill" size={22} /></span>
-                  <span className="hm-act-t">Your settings</span><span className="hm-act-s">Heat limit, jobs and times</span>
-                </button>
-              )}
+              <button type="button" className="hm-act" onClick={sendCard}>
+                <span className="jd-icon hm-act-icon" aria-hidden="true"><PaperPlaneTiltIcon weight="fill" size={22} /></span>
+                <span className="hm-act-t">Send to a worker</span>
+                <span className="hm-act-s">{!lastJobs ? "Ready after a hot-day check" : lastJobs === latest ? "Share tonight\u2019s cards on WhatsApp" : `Share the last cards, ${day(lastJobs.forecast_date)}`}</span>
+              </button>
             </div>
           </>)}
         </div>

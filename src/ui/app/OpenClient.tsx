@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { PillButton } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
 import { StatusModal, type Status } from "./StatusModal";
-import { lastSaved } from "./houseKey";
+import { lastHouse } from "./houseKey";
 import { slugify } from "../../core/slug";
 
 // Finds a house by its name, then hands over to the PIN screen.
@@ -11,7 +11,7 @@ export function OpenClient() {
   const [name, setName] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
   const [saved, setSaved] = useState<{ slug: string; name: string } | null>(null);
-  useEffect(() => { const s = lastSaved(); if (s) setSaved({ slug: s.slug, name: s.house.name }); }, []);
+  useEffect(() => { const s = lastHouse(); if (s) setSaved({ slug: s.slug, name: s.name }); }, []);
   const slug = slugify(name);
 
   async function find() {

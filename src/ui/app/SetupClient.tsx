@@ -5,7 +5,7 @@ import { SetupStepper } from "./SetupStepper";
 import { PillLink } from "../kit/PillButton";
 import { EggChip } from "../front/EggChip";
 import { StatusModal } from "./StatusModal";
-import { lastSaved, save } from "./houseKey";
+import { lastHouse, save } from "./houseKey";
 
 // Creates the house, keeps its key on this phone, then shows the friendly link in a popup.
 export function SetupClient() {
@@ -13,7 +13,7 @@ export function SetupClient() {
   const [copied, setCopied] = useState(false);
   // A phone that already has a house gets a way straight back to it.
   const [mine, setMine] = useState<{ slug: string; name: string } | null>(null);
-  useEffect(() => { const m = lastSaved(); if (m) setMine({ slug: m.slug, name: m.house.name }); }, []);
+  useEffect(() => { const m = lastHouse(); if (m) setMine({ slug: m.slug, name: m.name }); }, []);
   async function create(body: Record<string, unknown>) {
     try {
       const res = await fetch("/api/houses", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

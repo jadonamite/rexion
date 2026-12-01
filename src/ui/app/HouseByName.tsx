@@ -5,7 +5,7 @@ import { PinInput } from "./PinInput";
 import { AppLoader } from "./AppLoader";
 import { StatusModal } from "./StatusModal";
 import { AppCard } from "./AppShell";
-import { forget, readSaved, save, type SavedHouse } from "./houseKey";
+import { forget, lock, readSaved, save, type SavedHouse } from "./houseKey";
 
 // Opens a house by its name: straight in on a phone that has opened it before, otherwise ask for the PIN.
 export function HouseByName({ slug }: { slug: string }) {
@@ -36,11 +36,13 @@ export function HouseByName({ slug }: { slug: string }) {
 
   if (state === "loading") return <AppCard><AppLoader label="Opening your house" /></AppCard>;
   if (state === "missing") { window.location.reload(); return <AppCard><AppLoader label="Opening" /></AppCard>; }
-  if (state === "open" && house) return <HouseClient id={house.id} token={house.token} slug={slug} onLocked={() => { forget(slug); setName(house.name ?? null); setHouse(null); setPin(""); setState("pin"); }} />;
+  if (state === "open" && house) return <HouseClient id={house.id} token={house.token} slug={slug} onLock={() => { lock(slug, house.name); setName(house.name ?? null); setHouse(null); setPin(""); setState("pin"); }}
+    onLogout={() => { forget(slug); window.location.assign("/"); }} />;
   return (
     <AppCard>
       <div className="ap-head"><h1 className="ap-title">{name ?? "Your house"}</h1><p className="ap-sub">Enter your 4-digit PIN</p></div>
       <PinInput value={pin} onChange={setPin} label="PIN" autoFocus onComplete={open} />
+      <div className="ap-actions"><button type="button" className="ap-link" onClick={() => { forget(slug); window.location.assign("/"); }}>Not your phone? Log out of this house</button></div>
       <StatusModal onClose={() => setError(null)}
         status={state === "opening" ? { kind: "loading", title: "Checking your PIN" } : error ? { kind: "error", title: "That PIN did not work", line: error } : null} />
     </AppCard>

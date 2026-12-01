@@ -361,3 +361,8 @@ a.hm-run:hover { background: var(--ap-wash); }
 .open-saved span:first-child { white-space: normal; }
 .open-saved b { font-weight: 600; }
 .open-saved .ap-link { flex: none; display: inline-flex; align-items: center; color: var(--ap-coral-text); font-weight: 600; }
+.ap-icon.hm-logout { width: auto; display: inline-flex; gap: 6px; padding: 0 14px 0 12px; border-radius: 9999px; font: inherit; font-size: 13px; font-weight: 600; }
+@media (max-width: 900px) {
+  .ap-icon.hm-logout { width: 44px; padding: 0; justify-content: center; }
+  .ap-icon.hm-logout span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

@@ -6,6 +6,7 @@ import { validSlug } from "../../../core/slug";
 import { databaseUrl } from "../../../config";
 import { makeDatabase } from "../../../db/queries";
 import { Lost } from "../../../ui/lost/Lost";
+import { ForgetHouse } from "../../../ui/app/ForgetHouse";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function HouseLink({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   if (!validSlug(slug)) notFound();
   const house = await makeDatabase(databaseUrl()).houseBySlug(slug).catch(() => undefined);
-  if (house === null) return <Lost title="There is nothing here" line="The link may be wrong or out of date." />;
+  if (house === null) return <><ForgetHouse slug={slug} /><Lost title="There is nothing here" line="The link may be wrong or out of date." /></>;
   return (
     <AppFrame>
       <HouseByName slug={slug} />
