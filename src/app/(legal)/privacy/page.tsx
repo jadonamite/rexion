@@ -4,7 +4,7 @@ export default function Privacy() {
   return (
     <article>
       <h1>Privacy policy</h1>
-      <p className="updated">Last updated 30 November 2026</p>
+      <p className="updated">Last updated 1 December 2026</p>
       <h2>Who is responsible</h2>
       <p>Namite Studio, a remote studio, runs Rexion and is responsible for the data described here.</p>
       <h2>What we keep</h2>
@@ -15,6 +15,8 @@ export default function Privacy() {
         <li>The day after each forecast: the temperature the town actually reached, bought from a weather record, and whether the warning was right.</li>
         <li>When a house is created: a scrambled code made from your network address, so one visitor cannot create houses without limit. The address itself is not stored, and the code is deleted after 48 hours.</li>
       </ul>
+      <p>If you hold the button to speak during setup, the recording goes to Groq, a speech service, which turns it into text so Rexion can fill in the form. We do not keep the recording or the text. Nothing is saved until you check each step and press save.</p>
+      <p>Read aloud on a job card uses your phone&rsquo;s own voice. Nothing leaves the phone.</p>
       <p>We do not ask for your exact farm location. Forecasts are bought for the centre of the town you choose.</p>
       <h2>Who sees it</h2>
       <p>Forecast providers receive the town and the date, never your name or house details. Payments are recorded on a public blockchain, which shows the amount and the paying wallet. Anyone holding a job card link can open that card, so share it only with your workers. The public record of how often each forecast provider was right shows only towns, dates and temperatures, never a house or its owner.</p>

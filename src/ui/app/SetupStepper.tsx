@@ -9,6 +9,9 @@ import { TOWNS, townById } from "../../core/towns";
 import { taskDefaults, type Housing } from "../../core/defaults";
 import { Glyph, jobIcon } from "./Glyph";
 import { Modal } from "./Modal";
+import { StatusModal, type Status } from "./StatusModal";
+import { HoldToSpeak, sendSpeech } from "./HoldToSpeak";
+import type { SpokenSetup } from "../../core/voice";
 import { PinInput } from "./PinInput";
 import { slugify } from "../../core/slug";
 
@@ -41,7 +44,7 @@ function jobsFor(housing: Housing, misting: boolean, prev: Job[]): Job[] {
 const nameOf = (j: Job) => (j.custom ? j.label : SHORT[j.templateId ?? ""] ?? j.label);
 
 // Setting up a house in three short steps; times are picked in a modal.
-export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: HouseInput; submitLabel: string; onSubmit: (body: Record<string, unknown>) => Promise<string | null> }) {
+export function SetupStepper({ initial, submitLabel, busyTitle, failTitle, onSubmit }: { initial?: HouseInput; submitLabel: string; busyTitle: string; failTitle: string; onSubmit: (body: Record<string, unknown>) => Promise<string | null> }) {
   const hadMisting = Boolean(initial?.tasks.some((t) => t.templateId === "misting"));
   // A new house ends with choosing its PIN; changing an existing house skips that step.
   const STEPS: Step[] = initial ? ["house", "warning", "jobs"] : ["house", "warning", "jobs", "lock"];
@@ -66,6 +69,7 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [voice, setVoice] = useState<Status | null>(null);
 
   // Rexion checks at 21:00; a job must leave at least `notice` hours, so hours before this one are blocked.
   const earliest = Math.max(0, notice - 3);
@@ -101,6 +105,54 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
     setEditing(null);
   }
 
+  const housingName = (h: Housing) => HOUSING.find((x) => x.value === h)?.label ?? h;
+  const voiceFailed = (message: string) => setVoice({ kind: "error", title: "That did not come through", line: message });
+
+  // A spoken setup fills the form; the farmer still walks through every step and saves.
+  async function heardSetup(audio: Blob) {
+    setVoice({ kind: "loading", title: "Listening to what you said" });
+    try {
+      const { heard, setup } = await sendSpeech<{ setup: SpokenSetup }>(audio, "setup");
+      const h = setup.houseType ?? housing;
+      const mist = misting || setup.jobs.some((j) => j.kind === "misting");
+      let js = jobsFor(h, mist, jobs);
+      for (const sj of setup.jobs) {
+        const t = sj.kind !== "other" ? js.find((j) => j.templateId === sj.kind) : undefined;
+        if (t) js = js.map((j) => (j.key === t.key ? { ...j, on: true, time: sj.time ?? j.time } : j));
+        else js = [...js, { key: `c${Date.now()}${js.length}`, label: sj.label, time: sj.time ?? "", on: true, custom: true }];
+      }
+      if (setup.name && !initial) setName(setup.name);
+      if (setup.town) setTown(setup.town);
+      setHousing(h); setMisting(mist); setJobs(js);
+      if (setup.thresholdC) setLimit(setup.thresholdC);
+      if (setup.leadHours) setNotice(setup.leadHours);
+      const filled = [
+        setup.name && !initial && `Name: ${setup.name}`,
+        setup.town && `Town: ${townById(setup.town)?.name}`,
+        setup.houseType && `House: ${housingName(setup.houseType)}`,
+        setup.thresholdC && `Too hot from ${setup.thresholdC} °C`,
+        setup.leadHours && `Workers need ${setup.leadHours} hours`,
+        ...setup.jobs.map((j) => `${j.label}${j.time ? ` by ${j.time}` : ""}`),
+      ].filter(Boolean) as string[];
+      if (!filled.length) return voiceFailed(`Rexion heard “${heard}” but found nothing to fill in. Try saying your town and heat limit.`);
+      setVoice({ kind: "success", title: "Here is what Rexion heard", line: `“${heard}”`, actions: (<>
+        <ul className="vs-list">{filled.map((f) => <li key={f}>{f}</li>)}</ul>
+        <p className="ap-hint st-center">Check each step before you save. Anything missing, fill in by hand.</p>
+        <PillButton className="ap-wide" onClick={() => setVoice(null)} mark={<EggChip />}>Looks right</PillButton>
+      </>) });
+    } catch (e) { voiceFailed(e instanceof Error ? e.message : "Try again, or fill it in by hand."); }
+  }
+
+  async function heardJob(audio: Blob) {
+    setVoice({ kind: "loading", title: "Listening to what you said" });
+    try {
+      const { job } = await sendSpeech<{ job: { label: string | null; time: string | null } }>(audio, "job");
+      if (!job.label) return voiceFailed("No job was heard. Hold the button and say the job and its time.");
+      setEditing((e) => (e ? { ...e, label: e.key ? e.label : job.label!, time: job.time && !blockedHour(Number(job.time.slice(0, 2))) ? job.time : e.time } : e));
+      setVoice(null);
+    } catch (e) { voiceFailed(e instanceof Error ? e.message : "Try again, or type it."); }
+  }
+
   async function save() {
     setError(null); setBusy(true);
     const message = await onSubmit({
@@ -126,6 +178,10 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
       <div className="st-body" key={step}>
         {step === "house" && (<>
           {head("Your house", "Its name, where it is, and what kind it is")}
+          <div className="vs">
+            <HoldToSpeak label="Hold to speak instead" onAudio={heardSetup} onError={voiceFailed} disabled={voice?.kind === "loading"} />
+            <p className="ap-hint st-center">Say your farm name, town, house type, when it is too hot, how many hours your workers need, and your jobs with times</p>
+          </div>
           {!initial && (
             <div className="ap-group">
               <input className="ap-input" value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="House name, like Ade Poultry" aria-label="House name" maxLength={40} />
@@ -193,15 +249,25 @@ export function SetupStepper({ initial, submitLabel, onSubmit }: { initial?: Hou
       </div>
 
       <div className="st-nav">
-        {error && <p className="ap-error" role="alert">{error}</p>}
         {step === last
           ? <PillButton className="ap-wide" onClick={save} disabled={!valid[last] || busy} mark={<EggChip />}>{busy ? "Saving…" : submitLabel}</PillButton>
           : <PillButton className="ap-wide" onClick={() => go(1)} disabled={!valid[step]} mark={<EggChip />}>Next</PillButton>}
         {i > 0 && <button type="button" className="ap-link" onClick={() => go(-1)}>Back</button>}
       </div>
 
+      <StatusModal
+        status={busy ? { kind: "loading", title: busyTitle } : error ? { kind: "error", title: failTitle, line: error, actions: (
+<>
+          <PillButton className="ap-wide" onClick={save} mark={<EggChip />}>Try again</PillButton>
+          <button type="button" className="ap-link" onClick={() => setError(null)}>Close</button>
+        </>) } : null}
+        onClose={() => setError(null)} />
+
+      <StatusModal status={voice} onClose={() => setVoice(null)} />
+
       <Modal open={editing !== null} title={editing?.key ? editing.label : "Your own job"} onClose={() => setEditing(null)}>
         {editing && (<>
+          {!editing.key && <HoldToSpeak label="Hold to say the job" onAudio={heardJob} onError={voiceFailed} disabled={voice?.kind === "loading"} />}
           {!editing.key && <input className="ap-input" placeholder="What needs doing" value={editing.label} onChange={(e) => setEditing({ ...editing, label: e.target.value })} aria-label="Job name" autoFocus />}
           <TimeWheel value={editing.time} onChange={(t) => setEditing({ ...editing, time: t })} blockedHour={blockedHour} />
           <div className="ap-actions">

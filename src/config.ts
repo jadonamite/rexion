@@ -38,3 +38,9 @@ function secret(env: Env, key: string): string {
 }
 export const clientHashSecret = (env: Env = process.env) => secret(env, "CLIENT_HASH_SECRET");
 export const cronSecret = (env: Env = process.env) => secret(env, "CRON_SECRET");
+
+// Key for turning speech into text and reading it into setup fields.
+export function groqKey(env: Env = process.env): string {
+  if (!env.GROQ_API_KEY) throw new Error("Missing configuration: GROQ_API_KEY");
+  return env.GROQ_API_KEY;
+}
