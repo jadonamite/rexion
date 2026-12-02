@@ -1,4 +1,4 @@
-export const metadata = { title: "Cookies · Rexion" };
+export const metadata = { title: "Cookies · Rexion", alternates: { canonical: "/cookies" } };
 
 export default function Cookies() {
   return (

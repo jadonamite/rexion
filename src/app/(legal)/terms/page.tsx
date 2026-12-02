@@ -1,4 +1,4 @@
-export const metadata = { title: "Terms · Rexion" };
+export const metadata = { title: "Terms · Rexion", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (

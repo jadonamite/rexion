@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy · Rexion" };
+export const metadata = { title: "Privacy · Rexion", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (
