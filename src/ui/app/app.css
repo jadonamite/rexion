@@ -364,6 +364,24 @@ a.hm-run:hover { background: var(--ap-wash); }
   .hm-panel-head { margin-top: 64px; }
   .hm-panel-foot { border-radius: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
+/* Phones: the house sections live in a floating glass dock at the bottom, in thumb reach. */
+@media (max-width: 900px) {
+  .hm-nav { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%);
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: min(360px, calc(100% - 32px)); padding: 4px;
+    border: 1px solid rgb(255 255 255 / 0.7); border-radius: 999px;
+    background: rgb(251 250 247 / 0.62); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.28), 0 1px 2px rgb(0 0 0 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.9); }
+  .hm-link { flex-direction: column; gap: 4px; width: auto; min-height: 56px; padding: 8px 4px; border-radius: 999px; justify-content: center; color: var(--ap-ink-2); }
+  .hm-link span { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 11px; line-height: 1; white-space: nowrap; }
+  .hm-link.is-on { background: rgb(255 255 255 / 0.9); color: var(--ap-coral-text); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+  .hm-link:hover { background: rgb(255 255 255 / 0.5); }
+  .hm-main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .hm-bar { bottom: calc(80px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 900px) { .hm-nav { background: rgb(251 250 247 / 0.96); } }
+}
+@media (max-width: 900px) and (prefers-reduced-transparency: reduce) { .hm-nav { background: var(--ap-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .hm-act { transition: none; } .hm-act:hover { transform: none; } }
 .jd-hint { display: inline-flex; align-items: center; gap: 6px; }
 .jd-swipe { color: var(--ap-coral-text); flex: none; }
