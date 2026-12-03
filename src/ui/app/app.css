@@ -430,3 +430,6 @@ a.hm-run:hover { background: var(--ap-wash); }
 /* Why a card has jobs, one line per warning that fired. */
 .ap-reasons { display: grid; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; color: var(--ap-quiet); text-align: left; }
 .ap-reasons b { color: var(--ap-ink); font-weight: 600; }
+.wa-form { gap: 8px; }
+.wa-consent { align-items: flex-start; min-height: 44px; padding: 4px; line-height: 1.45; }
+.wa-consent .ap-box { margin-top: 2px; }

@@ -13,6 +13,7 @@ import { CHANGE_SCRIPT, HoldToSpeak, sendSpeech } from "./HoldToSpeak";
 import type { SpokenChange } from "../../core/voice";
 import { gradeLine, houseScore, type GradeLine } from "../../core/gradeCopy";
 import { NotifyButton, forgetPush } from "./NotifyButton";
+import { WhatsAppForm } from "./WhatsAppForm";
 import { anyCondition, type Conditions } from "../../core/decide";
 import { weatherLines, weatherTitle } from "../../core/weatherCopy";
 
@@ -270,6 +271,7 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
               </button>
             </div>
             {key && <div className="hm-notify"><NotifyButton path={`/api/houses/${id}/push`} auth={key} storeKey={`rexion-push:farmer:${id}`} offLabel={s.rainOn || s.coldBelowC != null ? "Tell me on this phone when tomorrow needs jobs" : "Tell me on this phone when tomorrow is hot"} onLabel={s.rainOn || s.coldBelowC != null ? "This phone gets a message when there are jobs" : "This phone gets a message on hot evenings"} /></div>}
+            {key && <div className="hm-notify"><WhatsAppForm path={`/api/houses/${id}/whatsapp`} auth={key} storeKey={`rexion-wa:farmer:${id}`} /></div>}
           </>)}
         </div>
         {!editing && (

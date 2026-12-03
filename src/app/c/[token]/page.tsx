@@ -8,6 +8,7 @@ import { AppShell } from "../../../ui/app/AppShell";
 import { ShareButton } from "../../../ui/app/ShareButton";
 import { JobDeck } from "../../../ui/app/JobDeck";
 import { NotifyButton } from "../../../ui/app/NotifyButton";
+import { WhatsAppForm } from "../../../ui/app/WhatsAppForm";
 import { JOB_HOW } from "../../../core/jobHow";
 import { firedKinds, jobWhen } from "../../../core/decide";
 import { RAIN_RULE, WHEN_LABEL, weatherLines } from "../../../core/weatherCopy";
@@ -87,6 +88,7 @@ export default async function JobCard({ params }: { params: Promise<{ token: str
           <div className="ap-actions">
             <ShareButton title={`Rexion job card for ${town}`} text={`Jobs for ${day(card.forecastDate)} in ${town}`} />
             <NotifyButton path={`/api/cards/${token}/push`} storeKey={`rexion-push:worker:${card.houseId}`} offLabel="Tell me on this phone when there are new jobs" onLabel="This phone gets the next cards" />
+            <WhatsAppForm path={`/api/cards/${token}/whatsapp`} storeKey={`rexion-wa:worker:${card.houseId}`} />
           </div>
         </div>
       )}
