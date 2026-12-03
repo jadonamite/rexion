@@ -113,6 +113,7 @@ The public provider record is at `GET /api/record`.
 | `VAPID_SUBJECT` | Contact URL or `mailto:` sent to push services, default the site address |
 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` | Send from the WhatsApp Business number; without them nothing is sent and the sign-up form stays hidden |
 | `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Check the signature on incoming webhook calls, and answer Meta's setup handshake |
+| `WHATSAPP_DISPLAY_NUMBER` | The business number, digits only; the sign-up form links to it so people can confirm their own number |
 | `WHATSAPP_WABA_ID` | Only used by `scripts/whatsapp/submit-template.ts` |
 | `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_API_VERSION`, `SITE_URL` | Optional: template (default `rexion_evening_card`; `hello_world` works for a first test), Graph API version (default `v23.0`), site address for card links |
 
@@ -122,7 +123,7 @@ On Vercel, `vercel.json` schedules `/api/cron/daily` at 20:00 UTC (21:00 in Lago
 
 ## WhatsApp
 
-The farmer and each worker can also get the evening card on WhatsApp. They enter a Nigerian number on the house page or the job card and tick a box that says what they will receive. Rexion sends one message per card to each opted-in number, only on the evenings the phone notifications fire (same heat, rain and cold conditions). The message is an approved Utility template: `scripts/whatsapp/rexion_evening_card.json` holds it and `scripts/whatsapp/submit-template.ts` submits it to Meta. Replying STOP opts the number out of every house. Meta's webhook is `https://<site>/api/whatsapp`.
+The farmer and each worker can also get the evening card on WhatsApp. They enter a Nigerian number on the house page or the job card and tick a box that says what they will receive. The number is only pending until its owner sends `REXION <code>` to the business number from that phone (the form links to it), so nobody can sign up a number they do not hold; the code lasts 15 minutes. Rexion then sends one message per card to each opted-in number, only on the evenings the phone notifications fire (same heat, rain and cold conditions). The message is an approved Utility template: `scripts/whatsapp/rexion_evening_card.json` holds it and `scripts/whatsapp/submit-template.ts` submits it to Meta. Replying STOP opts the number out of every house. Meta's webhook is `https://<site>/api/whatsapp`.
 
 Limits: messages go to single numbers only (the Cloud API has no group sending); a message Rexion starts needs an approved template; Meta's per-conversation pricing applies outside the test number.
 

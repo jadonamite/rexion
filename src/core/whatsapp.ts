@@ -1,5 +1,5 @@
 // WhatsApp message content, phone number rules and webhook parsing. No network and no database here.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import type { Conditions, Result } from "./decide";
 
 export type WhatsAppRole = "farmer" | "worker";
@@ -81,10 +81,18 @@ export function inboundMessages(body: unknown): Inbound[] {
   return out;
 }
 
-export type Command = "stop" | "other";
+export type Command = { kind: "stop" } | { kind: "confirm"; code: string } | { kind: "other" };
 export function readCommand(text: string): Command {
-  return /^\s*(stop|stop all|unsubscribe|end|cancel)\s*[.!]?\s*$/i.test(text) ? "stop" : "other";
+  if (/^\s*(stop|stop all|unsubscribe|end|cancel)\s*[.!]?\s*$/i.test(text)) return { kind: "stop" };
+  const code = text.match(/^\s*rexion\s+(\d{6})\s*$/i)?.[1];
+  return code ? { kind: "confirm", code } : { kind: "other" };
 }
+
+// A fresh six-digit code, with leading zeros kept.
+export const newCode = () => randomInt(0, 1_000_000).toString().padStart(6, "0");
+// The link that opens WhatsApp with the confirmation message ready to send.
+export const confirmLink = (businessNumber: string, code: string) => `https://wa.me/${businessNumber}?text=REXION%20${code}`;
+export const confirmedReply = (farm: string) => `You'll get Rexion's evening job card for ${farm} here. Reply STOP to stop.`;
 export const STOPPED_REPLY = "You will not get Rexion messages on WhatsApp any more. You can turn them on again on your job card or house page.";
 
 // A sign-up request body: a Nigerian number and an explicit yes to the consent text.

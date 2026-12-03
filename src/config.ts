@@ -64,3 +64,8 @@ export function whatsappConfig(env: Env = process.env): WhatsAppConfig | null {
 // Secrets the webhook needs: the app secret signs each delivery, the verify token answers Meta's handshake.
 export const whatsappAppSecret = (env: Env = process.env) => env.WHATSAPP_APP_SECRET || null;
 export const whatsappVerifyToken = (env: Env = process.env) => env.WHATSAPP_VERIFY_TOKEN || null;
+// The business number people message to confirm theirs, digits only.
+export function whatsappDisplayNumber(env: Env = process.env): string | null {
+  const n = (env.WHATSAPP_DISPLAY_NUMBER ?? "").replace(/\D/g, "");
+  return n.length >= 8 && n.length <= 15 ? n : null;
+}

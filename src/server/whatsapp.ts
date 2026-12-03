@@ -3,7 +3,7 @@ import { whatsappConfig, type WhatsAppConfig } from "../config";
 import type { Conditions, Result } from "../core/decide";
 import { pushMessages } from "../core/push";
 import { townById } from "../core/towns";
-import { STOPPED_REPLY, readCommand, templatePayload, textPayload, whatIsComing, type Inbound } from "../core/whatsapp";
+import { STOPPED_REPLY, confirmedReply, readCommand, templatePayload, textPayload, whatIsComing, type Inbound } from "../core/whatsapp";
 import type { makeDatabase } from "../db/queries";
 
 type Db = ReturnType<typeof makeDatabase>;
@@ -53,14 +53,21 @@ export async function sendEveningCards(db: Db, houseId: string, run: Run, deps: 
   return { sent };
 }
 
-// Replies from people. STOP opts the number out everywhere and is confirmed in the open 24 hour window.
+// Replies from people. REXION and a code from the same number opts it in; STOP opts it out everywhere.
+// Both are answered in free text, which WhatsApp allows because the person just wrote to us.
 export async function handleInbound(db: Db, messages: Inbound[], deps: Deps = {}) {
   const config = deps.config === undefined ? whatsappConfig() : deps.config;
-  let stopped = 0;
+  let stopped = 0, confirmed = 0;
   for (const m of messages) {
-    if (readCommand(m.text) !== "stop") continue;
-    if (await db.optOutPhone(m.from)) stopped++;
-    if (config) await postMessage(config, textPayload(m.from, STOPPED_REPLY), deps.fetch);
+    const cmd = readCommand(m.text);
+    if (cmd.kind === "stop") {
+      if (await db.optOutPhone(m.from)) stopped++;
+      if (config) await postMessage(config, textPayload(m.from, STOPPED_REPLY), deps.fetch);
+    } else if (cmd.kind === "confirm") {
+      const farms = await db.confirmWhatsApp(m.from, cmd.code);
+      confirmed += farms.length;
+      if (config) for (const f of farms) await postMessage(config, textPayload(m.from, confirmedReply(f.name ?? townById(f.town)?.name ?? f.town)), deps.fetch);
+    }
   }
-  return { stopped };
+  return { stopped, confirmed };
 }

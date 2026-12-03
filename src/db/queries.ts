@@ -218,27 +218,53 @@ export function makeDatabase(url: string) {
     return { town:String(house[0].town), name:house[0].name ? String(house[0].name) : null, slug:house[0].slug ? String(house[0].slug) : null, thresholdC:Number(house[0].threshold_c),
       subs: subs.map(r => ({ role:String(r.role) as "farmer" | "worker", endpoint:String(r.endpoint), keys:{ p256dh:String(r.p256dh), auth:String(r.auth) } })) };
   }
-  // WhatsApp numbers that agreed to the evening message. Saving again after a STOP is a new opt-in.
+  // WhatsApp sign-up. A number is only pending until it sends its code back; STOP or a new sign-up starts a fresh code.
   const MAX_WHATSAPP_PER_HOUSE = 6;
-  async function saveWhatsApp(houseId: string, role: "farmer" | "worker", phone: string): Promise<"saved" | "full"> {
-    const have = await query(`SELECT count(*)::int AS n, bool_or(phone=$2) AS known FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL`,[houseId,phone]);
-    if (!have[0].known && Number(have[0].n) >= MAX_WHATSAPP_PER_HOUSE) return "full";
-    await query(`INSERT INTO whatsapp_recipients(house_id,role,phone) VALUES($1,$2,$3)
-      ON CONFLICT (house_id,phone) DO UPDATE SET role=EXCLUDED.role,opted_in_at=CASE WHEN whatsapp_recipients.opted_out_at IS NULL THEN whatsapp_recipients.opted_in_at ELSE now() END,opted_out_at=NULL`,[houseId,role,phone]);
-    return "saved";
+  const MAX_CODES_PER_HOUR = 5;
+  type SignUp = { status: "pending"; code: string; expiresAt: Date } | { status: "confirmed" } | { status: "full" } | { status: "limited" };
+  async function saveWhatsApp(houseId: string, role: "farmer" | "worker", phone: string, code: string): Promise<SignUp> {
+    const known = await query(`SELECT opted_in_at IS NOT NULL AND opted_out_at IS NULL AS confirmed FROM whatsapp_recipients WHERE house_id=$1 AND phone=$2`,[houseId,phone]);
+    if (known.length && known[0].confirmed) return { status: "confirmed" };
+    if (!known.length) {
+      const n = await query(`SELECT count(*)::int AS n FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL`,[houseId]);
+      if (Number(n[0].n) >= MAX_WHATSAPP_PER_HOUSE) return { status: "full" };
+    }
+    await query(`DELETE FROM whatsapp_code_requests WHERE at < now() - interval '1 day'`);
+    const recent = await query(`SELECT count(*)::int AS n FROM whatsapp_code_requests WHERE house_id=$1 AND at > now() - interval '1 hour'`,[houseId]);
+    if (Number(recent[0].n) >= MAX_CODES_PER_HOUR) return { status: "limited" };
+    await query(`INSERT INTO whatsapp_code_requests(house_id) VALUES($1)`,[houseId]);
+    const rows = await query(`INSERT INTO whatsapp_recipients(house_id,role,phone,verify_code,verify_expires_at) VALUES($1,$2,$3,$4,now() + interval '15 minutes')
+      ON CONFLICT (house_id,phone) DO UPDATE SET role=EXCLUDED.role,opted_in_at=NULL,opted_out_at=NULL,verify_code=EXCLUDED.verify_code,verify_expires_at=EXCLUDED.verify_expires_at
+      RETURNING verify_expires_at`,[houseId,role,phone,code]);
+    return { status: "pending", code, expiresAt: new Date(rows[0].verify_expires_at as string) };
+  }
+  // The number sent back its code: opts it in for every house holding that code. Returns the farms to name in the reply.
+  async function confirmWhatsApp(phone: string, code: string): Promise<Array<{ town: string; name: string | null }>> {
+    const rows = await query(`UPDATE whatsapp_recipients r SET opted_in_at=now(),verify_code=NULL,verify_expires_at=NULL
+      FROM houses h WHERE h.id=r.house_id AND r.phone=$1 AND r.verify_code=$2 AND r.verify_expires_at > now() AND r.opted_in_at IS NULL AND r.opted_out_at IS NULL
+      RETURNING h.town,h.name`,[phone,code]);
+    return rows.map(r => ({ town: String(r.town), name: r.name ? String(r.name) : null }));
+  }
+  async function whatsappState(houseId: string, phone: string): Promise<"none" | "pending" | "confirmed" | "stopped"> {
+    const rows = await query(`SELECT opted_in_at,opted_out_at,verify_expires_at > now() AS live FROM whatsapp_recipients WHERE house_id=$1 AND phone=$2`,[houseId,phone]);
+    if (!rows.length) return "none";
+    const r = rows[0];
+    if (r.opted_out_at) return "stopped";
+    if (r.opted_in_at) return "confirmed";
+    return r.live ? "pending" : "none";
   }
   async function removeWhatsApp(houseId: string, phone: string) {
-    await query(`UPDATE whatsapp_recipients SET opted_out_at=now() WHERE house_id=$1 AND phone=$2 AND opted_out_at IS NULL`,[houseId,phone]);
+    await query(`UPDATE whatsapp_recipients SET opted_out_at=now(),verify_code=NULL,verify_expires_at=NULL WHERE house_id=$1 AND phone=$2 AND opted_out_at IS NULL`,[houseId,phone]);
   }
   // STOP from a number applies to every house that number is in.
   async function optOutPhone(phone: string): Promise<number> {
-    const rows = await query(`UPDATE whatsapp_recipients SET opted_out_at=now() WHERE phone=$1 AND opted_out_at IS NULL RETURNING id`,[phone]);
+    const rows = await query(`UPDATE whatsapp_recipients SET opted_out_at=now(),verify_code=NULL,verify_expires_at=NULL WHERE phone=$1 AND opted_out_at IS NULL RETURNING id`,[phone]);
     return rows.length;
   }
   async function whatsappTargets(houseId: string) {
     const house = await query(`SELECT town,name,slug FROM houses WHERE id=$1`,[houseId]);
     if (!house.length) return null;
-    const rows = await query(`SELECT id,role,phone FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL ORDER BY id`,[houseId]);
+    const rows = await query(`SELECT id,role,phone FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL AND opted_in_at IS NOT NULL ORDER BY id`,[houseId]);
     return { town:String(house[0].town), name:house[0].name ? String(house[0].name) : null, slug:house[0].slug ? String(house[0].slug) : null,
       recipients: rows.map(r => ({ id:Number(r.id), role:String(r.role) as "farmer" | "worker", phone:String(r.phone) })) };
   }
@@ -252,12 +278,16 @@ export function makeDatabase(url: string) {
     else await query(`DELETE FROM whatsapp_sends WHERE card_token=$1 AND recipient_id=$2`,[cardToken,recipientId]);
   }
   async function whatsappList(houseId: string) {
-    const rows = await query(`SELECT role,phone FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL ORDER BY id`,[houseId]);
+    const rows = await query(`SELECT role,phone FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL AND opted_in_at IS NOT NULL ORDER BY id`,[houseId]);
     return rows.map(r => ({ role:String(r.role) as "farmer" | "worker", phone:String(r.phone) }));
+  }
+  async function logPushSend(houseId: string, role: string, host: string, status: number | null, error: string | null) {
+    await query(`DELETE FROM push_send_log WHERE at < now() - interval '30 days'`);
+    await query(`INSERT INTO push_send_log(house_id,role,host,status,error) VALUES($1,$2,$3,$4,$5)`,[houseId,role,host,status,error]);
   }
   async function houseIdForCard(token: string): Promise<string | null> {
     const rows = await query(`SELECT r.house_id FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
     return rows.length ? String(rows[0].house_id) : null;
   }
-  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse, savePush, deletePush, dropPushEndpoint, pushTargets, houseIdForCard, saveWhatsApp, removeWhatsApp, optOutPhone, whatsappTargets, claimWhatsAppSend, finishWhatsAppSend, whatsappList };
+  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse, savePush, deletePush, dropPushEndpoint, logPushSend, pushTargets, houseIdForCard, saveWhatsApp, confirmWhatsApp, whatsappState, removeWhatsApp, optOutPhone, whatsappTargets, claimWhatsAppSend, finishWhatsAppSend, whatsappList };
 }
