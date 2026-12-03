@@ -123,7 +123,9 @@ On Vercel, `vercel.json` schedules `/api/cron/daily` at 20:00 UTC (21:00 in Lago
 
 ## WhatsApp
 
-The farmer and each worker can also get the evening card on WhatsApp. They enter a Nigerian number on the house page or the job card and tick a box that says what they will receive. The number is only pending until its owner sends `REXION <code>` to the business number from that phone (the form links to it), so nobody can sign up a number they do not hold; the code lasts 15 minutes. Rexion then sends one message per card to each opted-in number, only on the evenings the phone notifications fire (same heat, rain and cold conditions). The message is an approved Utility template: `scripts/whatsapp/rexion_evening_card.json` holds it and `scripts/whatsapp/submit-template.ts` submits it to Meta. Replying STOP opts the number out of every house. Meta's webhook is `https://<site>/api/whatsapp`.
+The farmer and each worker can also get the evening card on WhatsApp. They enter a Nigerian number on the house page or the job card and tick a box that says what they will receive. The number is only pending until its owner sends `REXION <code>` to the business number from that phone (the form links to it), so nobody can sign up a number they do not hold; the code lasts 15 minutes. Rexion then sends one message per card to each opted-in number, only on the evenings the phone notifications fire (same heat, rain and cold conditions). The message is a Utility template, which Meta approves before any business-initiated send: `scripts/whatsapp/rexion_evening_card.json` holds it and `scripts/whatsapp/submit-template.ts` submits it to Meta. Replying STOP opts the number out of every house. Meta's webhook is `https://<site>/api/whatsapp`.
+
+WhatsApp switches on once the business number's keys are set. On rexion.namite.xyz the evening card reaches phones through web push for now, and the WhatsApp form stays hidden.
 
 Limits: messages go to single numbers only (the Cloud API has no group sending); a message Rexion starts needs an approved template; Meta's per-conversation pricing applies outside the test number.
 
