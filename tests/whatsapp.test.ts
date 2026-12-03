@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { inboundMessages, maskPhone, normalizeNigerianPhone, readCommand, readOptIn, signatureValid, templatePayload, tokenMatches, whatIsComing } from "../src/core/whatsapp";
-import { whatsappConfig } from "../src/config";
+import { confirmLink, inboundMessages, newCode, maskPhone, normalizeNigerianPhone, readCommand, readOptIn, signatureValid, templatePayload, tokenMatches, whatIsComing } from "../src/core/whatsapp";
+import { whatsappConfig, whatsappDisplayNumber } from "../src/config";
 import { handleInbound, sendEveningCards } from "../src/server/whatsapp";
 
 const config = { phoneNumberId: "111", token: "tok", apiVersion: "v23.0", templateName: "rexion_evening_card", siteUrl: "https://rexion.namite.xyz" };
@@ -66,8 +66,19 @@ describe("opt-in and STOP", () => {
     expect(readOptIn(null)).toHaveProperty("error");
   });
   test("STOP is read in its usual spellings only", () => {
-    for (const t of ["STOP", " stop ", "Stop.", "unsubscribe"]) expect(readCommand(t)).toBe("stop");
-    for (const t of ["please stop it later", "stopping", "done"]) expect(readCommand(t)).toBe("other");
+    for (const t of ["STOP", " stop ", "Stop.", "unsubscribe"]) expect(readCommand(t)).toEqual({ kind: "stop" });
+    for (const t of ["please stop it later", "stopping", "done"]) expect(readCommand(t)).toEqual({ kind: "other" });
+  });
+  test("the confirmation message carries a six-digit code", () => {
+    expect(readCommand("REXION 012345")).toEqual({ kind: "confirm", code: "012345" });
+    expect(readCommand(" rexion  123456 ")).toEqual({ kind: "confirm", code: "123456" });
+    for (const t of ["REXION 12345", "REXION 1234567", "REXION", "hello REXION 123456"]) expect(readCommand(t)).toEqual({ kind: "other" });
+  });
+  test("codes are six digits and the link opens WhatsApp with the message ready", () => {
+    for (let i = 0; i < 50; i++) expect(newCode()).toMatch(/^\d{6}$/);
+    expect(confirmLink("2349000000000", "012345")).toBe("https://wa.me/2349000000000?text=REXION%20012345");
+    expect(whatsappDisplayNumber({ WHATSAPP_DISPLAY_NUMBER: "+234 900 000 0000" })).toBe("2349000000000");
+    expect(whatsappDisplayNumber({})).toBeNull();
   });
   test("inbound text from a delivery is read; other types are ignored", () => {
     const body = { entry: [{ changes: [{ value: { messages: [
@@ -88,6 +99,7 @@ function fakeDb(recipients: Array<{ id: number; role: "farmer" | "worker"; phone
     claimWhatsAppSend: vi.fn(async (c: string, id: number) => { const k = `${c}:${id}`; if (claims.has(k)) return false; claims.add(k); return true; }),
     finishWhatsAppSend: vi.fn(async (c: string, id: number, m: string | null) => { if (!m) claims.delete(`${c}:${id}`); }),
     optOutPhone: vi.fn(async (phone: string) => (recipients.some(r => r.phone === phone) ? 1 : 0)),
+    confirmWhatsApp: vi.fn(async () => []),
   };
 }
 const ok = () => vi.fn(async () => new Response(JSON.stringify({ messages: [{ id: "wamid.1" }] }), { status: 200 }));
@@ -140,7 +152,7 @@ describe("sending", () => {
   test("STOP opts the number out and is confirmed", async () => {
     const db = fakeDb([{ id: 1, role: "worker", phone: "+2348031234567" }]);
     const r = await handleInbound(db as never, [{ from: "+2348031234567", text: "STOP" }, { from: "+2348031234567", text: "hello" }], { config, fetch: doFetch as never });
-    expect(r).toEqual({ stopped: 1 });
+    expect(r).toEqual({ stopped: 1, confirmed: 0 });
     expect(db.optOutPhone).toHaveBeenCalledTimes(1);
     expect(JSON.parse(String((doFetch.mock.calls[0] as unknown as [string, RequestInit])[1].body)).text.body).toMatch(/not get Rexion messages/);
   });
