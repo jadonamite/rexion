@@ -94,3 +94,17 @@ test("a house without rain or cold settings runs as before",async()=>{
   const {deps,store}=setup(); await runHouse({...house,thresholdC:36},deps);
   expect(vi.mocked(store.completeRun).mock.calls[0][1]).toMatchObject({ result:"quiet",conditions:{} });
 });
+test("a job exactly on the lead-time boundary still runs when the nightly run starts late",async()=>{
+  // 12 h lead, job at 09:00: setup allows it (21:00 + 12 h). The run starts at 21:04 Lagos.
+  const {deps,buy,store}=setup();
+  const late={...deps,now:()=>new Date("2026-11-18T20:04:00Z")};
+  const boundary={...house,leadHours:12,tasks:[{label:"Prepare water",deadlineLocal:"09:00",position:0}]};
+  await runHouse(boundary,late);
+  expect(store.failRun).not.toHaveBeenCalledWith("run","insufficient_lead_time");expect(buy).toHaveBeenCalled();
+});
+test("a manual check more than an hour after the nightly slot is measured from when it starts",async()=>{
+  const {deps,buy,store}=setup();
+  const morning={...deps,now:()=>new Date("2026-11-18T22:30:00Z")};
+  await runHouse({...house,leadHours:12,tasks:[{label:"Prepare water",deadlineLocal:"09:00",position:0}]},morning);
+  expect(store.failRun).toHaveBeenCalledWith("run","insufficient_lead_time");expect(buy).not.toHaveBeenCalled();
+});

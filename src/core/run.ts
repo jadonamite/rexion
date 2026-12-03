@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import type { TaskProvenance } from "./houses";
+import { DAILY_RUN_LOCAL, type TaskProvenance } from "./houses";
 import { anyCondition, decide, decideConditions, type Conditions, type Decision, type Forecast } from "./decide";
 import { townById } from "./towns";
 import { TOWN_CENTRES } from "./town-centres";
-import { forecastRequest, tomorrowLagos, validateForecast, type Model, type NativeRequest, type ValidatedForecast } from "../telegraph/intents";
+import { forecastRequest, lagosDate, tomorrowLagos, validateForecast, type Model, type NativeRequest, type ValidatedForecast } from "../telegraph/intents";
 import type { Miner } from "../telegraph/miners";
 import type { AskResult } from "../telegraph/client";
 
@@ -23,6 +23,14 @@ export interface RunStore {
   failRun(id: string, reason: string): Promise<void>;
 }
 export type RunDependencies = { store: RunStore; miners: () => Promise<Miner[]>; buy: (miner: Miner, request: NativeRequest, maxAmount: bigint) => Promise<AskResult>; maxPerCall: bigint; now?: () => Date };
+
+// The nightly run starts a little after its 21:00 Lagos slot. Setup checks lead time against the slot,
+// so the run does too; any other start (a manual check) is measured from the moment it starts.
+export function leadReference(started: Date): Date {
+  const slot = new Date(`${lagosDate(started)}T${DAILY_RUN_LOCAL}:00+01:00`);
+  const late = started.getTime() - slot.getTime();
+  return late >= 0 && late < 3_600_000 ? slot : started;
+}
 
 export function leadTimeHolds(house: House, date: string, issuedAt: Date): boolean {
   if (!house.tasks.length || !Number.isFinite(house.leadHours) || house.leadHours < 0) return false;
@@ -55,7 +63,7 @@ export async function runHouse(house: House, deps: RunDependencies) {
   let total = 0n;
   let uncertainPayment = false;
   try {
-    if (!leadTimeHolds(house, targetDate, started)) {
+    if (!leadTimeHolds(house, targetDate, leadReference(started))) {
       await deps.store.failRun(runId, "insufficient_lead_time");
       return { runId, result: "check_no_forecast" as const, cardToken: null };
     }
@@ -110,7 +118,7 @@ export async function runHouse(house: House, deps: RunDependencies) {
       return { runId, result: "check_no_forecast" as const, cardToken: null };
     }
     const decision: RunDecision = { ...decide(house.thresholdC, house.marginC, results[0], results[1]), conditions: decideConditions(house, results[0], results[1]) };
-    if ((decision.showTasks || anyCondition(decision.conditions)) && !leadTimeHolds(house, targetDate, clock())) {
+    if ((decision.showTasks || anyCondition(decision.conditions)) && !leadTimeHolds(house, targetDate, leadReference(clock()))) {
       await deps.store.failRun(runId, "insufficient_lead_time");
       return { runId, result: "check_no_forecast" as const, cardToken: null };
     }
