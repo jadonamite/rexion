@@ -218,9 +218,46 @@ export function makeDatabase(url: string) {
     return { town:String(house[0].town), name:house[0].name ? String(house[0].name) : null, slug:house[0].slug ? String(house[0].slug) : null, thresholdC:Number(house[0].threshold_c),
       subs: subs.map(r => ({ role:String(r.role) as "farmer" | "worker", endpoint:String(r.endpoint), keys:{ p256dh:String(r.p256dh), auth:String(r.auth) } })) };
   }
+  // WhatsApp numbers that agreed to the evening message. Saving again after a STOP is a new opt-in.
+  const MAX_WHATSAPP_PER_HOUSE = 6;
+  async function saveWhatsApp(houseId: string, role: "farmer" | "worker", phone: string): Promise<"saved" | "full"> {
+    const have = await query(`SELECT count(*)::int AS n, bool_or(phone=$2) AS known FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL`,[houseId,phone]);
+    if (!have[0].known && Number(have[0].n) >= MAX_WHATSAPP_PER_HOUSE) return "full";
+    await query(`INSERT INTO whatsapp_recipients(house_id,role,phone) VALUES($1,$2,$3)
+      ON CONFLICT (house_id,phone) DO UPDATE SET role=EXCLUDED.role,opted_in_at=CASE WHEN whatsapp_recipients.opted_out_at IS NULL THEN whatsapp_recipients.opted_in_at ELSE now() END,opted_out_at=NULL`,[houseId,role,phone]);
+    return "saved";
+  }
+  async function removeWhatsApp(houseId: string, phone: string) {
+    await query(`UPDATE whatsapp_recipients SET opted_out_at=now() WHERE house_id=$1 AND phone=$2 AND opted_out_at IS NULL`,[houseId,phone]);
+  }
+  // STOP from a number applies to every house that number is in.
+  async function optOutPhone(phone: string): Promise<number> {
+    const rows = await query(`UPDATE whatsapp_recipients SET opted_out_at=now() WHERE phone=$1 AND opted_out_at IS NULL RETURNING id`,[phone]);
+    return rows.length;
+  }
+  async function whatsappTargets(houseId: string) {
+    const house = await query(`SELECT town,name,slug FROM houses WHERE id=$1`,[houseId]);
+    if (!house.length) return null;
+    const rows = await query(`SELECT id,role,phone FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL ORDER BY id`,[houseId]);
+    return { town:String(house[0].town), name:house[0].name ? String(house[0].name) : null, slug:house[0].slug ? String(house[0].slug) : null,
+      recipients: rows.map(r => ({ id:Number(r.id), role:String(r.role) as "farmer" | "worker", phone:String(r.phone) })) };
+  }
+  // True for the one caller that gets to send this card to this recipient.
+  async function claimWhatsAppSend(cardToken: string, recipientId: number): Promise<boolean> {
+    const rows = await query(`INSERT INTO whatsapp_sends(card_token,recipient_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING recipient_id`,[cardToken,recipientId]);
+    return rows.length > 0;
+  }
+  async function finishWhatsAppSend(cardToken: string, recipientId: number, messageId: string | null) {
+    if (messageId) await query(`UPDATE whatsapp_sends SET message_id=$3 WHERE card_token=$1 AND recipient_id=$2`,[cardToken,recipientId,messageId]);
+    else await query(`DELETE FROM whatsapp_sends WHERE card_token=$1 AND recipient_id=$2`,[cardToken,recipientId]);
+  }
+  async function whatsappList(houseId: string) {
+    const rows = await query(`SELECT role,phone FROM whatsapp_recipients WHERE house_id=$1 AND opted_out_at IS NULL ORDER BY id`,[houseId]);
+    return rows.map(r => ({ role:String(r.role) as "farmer" | "worker", phone:String(r.phone) }));
+  }
   async function houseIdForCard(token: string): Promise<string | null> {
     const rows = await query(`SELECT r.house_id FROM cards c JOIN runs r ON r.id=c.run_id WHERE c.token=$1`,[token]);
     return rows.length ? String(rows[0].house_id) : null;
   }
-  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse, savePush, deletePush, dropPushEndpoint, pushTargets, houseIdForCard };
+  return { store, gradeStore, createHouse, updateHouse, houseSettingsForToken, houseForToken, housesDueForRun, houseRuns, gradedErrors, runDetails, cardForToken, setTaskDone, houseBySlug, openHouse, savePush, deletePush, dropPushEndpoint, pushTargets, houseIdForCard, saveWhatsApp, removeWhatsApp, optOutPhone, whatsappTargets, claimWhatsAppSend, finishWhatsAppSend, whatsappList };
 }

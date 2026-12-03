@@ -6,6 +6,7 @@ import { makeTelegraph } from "../../../../telegraph/client";
 import { tomorrowLagos } from "../../../../telegraph/intents";
 import { listMiners, type Miner } from "../../../../telegraph/miners";
 import { notifyHouse } from "../../../../server/notify";
+import { sendEveningCards } from "../../../../server/whatsapp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export async function GET(request: Request) {
     counts[result.result] = (counts[result.result] ?? 0) + 1;
     // A failed notification never fails the check.
     try { await notifyHouse(db, house.id, result); } catch { /* the house page still shows the result */ }
+    try { await sendEveningCards(db, house.id, result); } catch { /* WhatsApp is extra; the check stands */ }
   }
   return Response.json({ houses: houses.length, results: counts }, { headers: { "Cache-Control": "no-store" } });
 }
