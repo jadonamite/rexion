@@ -127,7 +127,7 @@ describe("web push send log", () => {
     const log = (await raw.query<Record<string, unknown>>(`SELECT host,status,error FROM push_send_log ORDER BY id`)).rows;
     expect(log).toEqual([{ host: "fcm.googleapis.com", status: 201, error: null }, { host: "fcm.googleapis.com", status: 410, error: null }, { host: "fcm.googleapis.com", status: null, error: "ECONNRESET" }]);
     expect(JSON.stringify(log)).not.toContain("secret");
-    expect((await raw.query(`SELECT endpoint FROM push_subscriptions ORDER BY id`)).rows.map((x: Record<string, unknown>) => x.endpoint)).toEqual([sub(1).endpoint, sub(3).endpoint]);
+    expect((await raw.query<{ endpoint: string }>(`SELECT endpoint FROM push_subscriptions ORDER BY id`)).rows.map(x => x.endpoint)).toEqual([sub(1).endpoint, sub(3).endpoint]);
     expect((console.log as unknown as { mock: { calls: string[][] } }).mock.calls.flat().join("\n")).not.toContain("secret");
   });
 });
