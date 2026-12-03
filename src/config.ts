@@ -50,3 +50,17 @@ export function vapidKeys(env: Env = process.env): { publicKey: string; privateK
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return null;
   return { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT || "https://rexion.namite.xyz" };
 }
+
+// WhatsApp Cloud API settings. Without the sending ones, nothing is sent.
+export type WhatsAppConfig = { phoneNumberId: string; token: string; apiVersion: string; templateName: string; siteUrl: string };
+export function whatsappConfig(env: Env = process.env): WhatsAppConfig | null {
+  if (!env.WHATSAPP_PHONE_NUMBER_ID || !env.WHATSAPP_TOKEN) return null;
+  return {
+    phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID, token: env.WHATSAPP_TOKEN,
+    apiVersion: env.WHATSAPP_API_VERSION || "v23.0", templateName: env.WHATSAPP_TEMPLATE_NAME || "rexion_evening_card",
+    siteUrl: (env.SITE_URL || "https://rexion.namite.xyz").replace(/\/$/, ""),
+  };
+}
+// Secrets the webhook needs: the app secret signs each delivery, the verify token answers Meta's handshake.
+export const whatsappAppSecret = (env: Env = process.env) => env.WHATSAPP_APP_SECRET || null;
+export const whatsappVerifyToken = (env: Env = process.env) => env.WHATSAPP_VERIFY_TOKEN || null;
