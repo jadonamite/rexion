@@ -111,10 +111,20 @@ The public provider record is at `GET /api/record`.
 | `GROQ_API_KEY` | Groq key for hold to speak (speech to text, then reading it into the form) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Keys that sign phone notifications (`npx web-push generate-vapid-keys`); without them the notify button stays hidden |
 | `VAPID_SUBJECT` | Contact URL or `mailto:` sent to push services, default the site address |
+| `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` | Send from the WhatsApp Business number; without them nothing is sent and the sign-up form stays hidden |
+| `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Check the signature on incoming webhook calls, and answer Meta's setup handshake |
+| `WHATSAPP_WABA_ID` | Only used by `scripts/whatsapp/submit-template.ts` |
+| `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_API_VERSION`, `SITE_URL` | Optional: template (default `rexion_evening_card`; `hello_world` works for a first test), Graph API version (default `v23.0`), site address for card links |
 
 The wallet-wide daily budget lives in the database, 2 USDC by default: `UPDATE wallet_budget SET cap_day_usdc = 5000000;` sets it to 5 USDC. Moving to mainnet changes only the network and asset values and the funded wallet.
 
 On Vercel, `vercel.json` schedules `/api/cron/daily` at 20:00 UTC (21:00 in Lagos, which has no daylight saving) and `/api/cron/grade` at 09:00 UTC.
+
+## WhatsApp
+
+The farmer and each worker can also get the evening card on WhatsApp. They enter a Nigerian number on the house page or the job card and tick a box that says what they will receive. Rexion sends one message per card to each opted-in number, only on the evenings the phone notifications fire (same heat, rain and cold conditions). The message is an approved Utility template: `scripts/whatsapp/rexion_evening_card.json` holds it and `scripts/whatsapp/submit-template.ts` submits it to Meta. Replying STOP opts the number out of every house. Meta's webhook is `https://<site>/api/whatsapp`.
+
+Limits: messages go to single numbers only (the Cloud API has no group sending); a message Rexion starts needs an approved template; Meta's per-conversation pricing applies outside the test number.
 
 ## API
 
@@ -126,6 +136,9 @@ On Vercel, `vercel.json` schedules `/api/cron/daily` at 20:00 UTC (21:00 in Lago
 | `GET /api/houses/{id}/runs` | edit token | Run history with card links and grades |
 | `GET /api/houses/{id}/runs/{runId}` | edit token | Requests, responses, receipts, signal links |
 | `GET /api/record` | public | Per-provider graded days and mean error |
+| `GET`, `POST`, `DELETE /api/houses/{id}/whatsapp` | edit token | List, add or stop the farmer's WhatsApp number |
+| `POST`, `DELETE /api/cards/{token}/whatsapp` | card link | A worker adds or stops their own WhatsApp number |
+| `GET`, `POST /api/whatsapp` | Meta | Webhook handshake, and signed incoming messages (STOP) |
 | `GET /api/cron/daily`, `/api/cron/grade` | `CRON_SECRET` | Scheduled jobs |
 
 ## Known limitations
@@ -142,7 +155,7 @@ On Vercel, `vercel.json` schedules `/api/cron/daily` at 20:00 UTC (21:00 in Lago
 src/core/        decide, grade, grading, run, cap, houses, defaults, towns
 src/telegraph/   x402 client, forecast intents and validators, observation buyer, miner ranking
 src/db/          schema.sql (fresh databases), migrations/, queries
-src/app/api/     houses, runs, record, cron
+src/app/api/     houses, runs, record, cron, whatsapp
 scripts/         migrate.ts
 tests/           unit, route and database tests; fixtures/live holds recorded paid responses
 ```

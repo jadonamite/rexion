@@ -1,0 +1,14 @@
+{
+  "name": "rexion_evening_card",
+  "language": "en",
+  "category": "UTILITY",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Rexion evening check for {{1}}. Forecast for tomorrow: {{2}}. Tonight's jobs are on this card: {{3}}\n\nReply STOP to stop these messages.",
+      "example": {
+        "body_text": [["Ade Poultry", "a hot day", "https://rexion.namite.xyz/c/0000000000000000000000000000000000000000000000aa"]]
+      }
+    }
+  ]
+}
