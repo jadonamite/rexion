@@ -375,9 +375,21 @@ a.hm-run:hover { background: var(--ap-wash); }
   .hm-link span { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 11px; line-height: 1; white-space: nowrap; }
   .hm-link.is-on { background: rgb(255 255 255 / 0.9); color: var(--ap-coral-text); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
   .hm-link:hover { background: rgb(255 255 255 / 0.5); }
-  .hm-main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .hm-bar { bottom: calc(80px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
 }
+/* Phones: the speak bar floats above the dock, then folds into a round action button at the right. */
+@media (max-width: 900px) {
+  .hm-main { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+  .hm-bar { position: fixed; right: 16px; left: auto; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 39; width: calc(100% - 32px); max-width: none; margin: 0; padding: 0;
+    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .hm-bar .hs { width: 100%; overflow: hidden; white-space: nowrap; transition: padding 420ms cubic-bezier(0.22, 1, 0.36, 1), gap 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .hm-bar .hs-text { transition: opacity 200ms ease; }
+  .hm-bar.is-compact { width: 64px; }
+  .hm-bar.is-compact .hs { min-height: 64px; padding: 0; gap: 0; border-color: transparent; background: var(--ap-ink); box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.45); }
+  .hm-bar.is-compact .hs-mic { width: 44px; height: 44px; background: var(--ap-coral); color: #141414; }
+  .hm-bar.is-compact .hs-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
+  .hm-bar.is-compact .hs.is-on { background: var(--ap-coral); }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) { .hm-bar, .hm-bar .hs, .hm-bar .hs-text { transition: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (max-width: 900px) { .hm-nav { background: rgb(251 250 247 / 0.96); } }
 }

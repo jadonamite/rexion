@@ -66,6 +66,13 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
   const [status, setStatus] = useState<Status | null>(null);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
+  // The speak bar shows in full first, then shrinks to a round button so it stops covering the page.
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    if (editing) { setCompact(false); return; }
+    const t = window.setTimeout(() => setCompact(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [editing]);
   const [panel, setPanel] = useState(false);
 
   // A key that stops working (PIN changed elsewhere) sends the phone back to the PIN screen.
@@ -266,7 +273,7 @@ export function HouseClient({ id, token, slug, onLock, onLogout }: { id: string;
           </>)}
         </div>
         {!editing && (
-          <div className="hm-bar">
+          <div className={`hm-bar${compact ? " is-compact" : ""}`}>
             <HoldToSpeak label="Hold to change something" script={CHANGE_SCRIPT} onAudio={heardChange}
               onError={(m) => setStatus({ kind: "error", title: "That did not come through", line: m })} disabled={status?.kind === "loading"} />
           </div>
