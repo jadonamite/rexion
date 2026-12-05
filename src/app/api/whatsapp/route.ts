@@ -25,6 +25,11 @@ export async function POST(request: Request) {
   if (raw.length > 200_000 || !signatureValid(raw, request.headers.get("x-hub-signature-256"), secret)) return new Response("Unauthorized", { status: 401 });
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return new Response("Bad request", { status: 400 }); }
+  // TEMP diagnostic: delivery status and Meta's error, no numbers or text.
+  for (const e of (body as any)?.entry ?? []) for (const c of e?.changes ?? []) {
+    for (const s of c?.value?.statuses ?? []) console.log("wa-status", JSON.stringify({ status: s.status, errors: s.errors, pricing: s.pricing?.category }));
+    if (c?.value?.messages?.length) console.log("wa-inbound", c.value.messages.length);
+  }
   try {
     await handleInbound(makeDatabase(databaseUrl()), inboundMessages(body));
   } catch {
